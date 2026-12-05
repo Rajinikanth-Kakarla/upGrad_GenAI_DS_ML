@@ -1,0 +1,21 @@
+metric_name,value,unit,source,notes
+annual_churn_rate_pct,12.0,percent,TRAI India,Industry avg postpaid churn
+blended_arpu_inr,180.0,INR,TRAI India,Telecom industry avg
+postpaid_arpu_inr,420.0,INR,Industry avg,Postpaid premium ARPU floor
+prepaid_arpu_inr,165.0,INR,Industry avg,Prepaid blended ARPU
+broadband_arpu_inr,750.0,INR,TRAI India,Home broadband avg ARPU
+network_uptime_target_pct,99.5,percent,TRAI norm,Minimum network uptime SLA
+tower_utilization_target_pct,65.0,percent,Internal,Capacity utilization sweet spot
+subscriber_acquisition_cost_inr,1200.0,INR,Industry avg,CAC blended across channels
+subscriber_ltv_inr,18000.0,INR,Industry avg,Avg subscriber lifetime value
+overage_revenue_share_pct,12.0,percent,Industry avg,Healthy overage contribution
+data_per_subscriber_gb_monthly,18.0,GB,TRAI India,Avg data usage per sub/month
+voice_per_subscriber_min_monthly,280.0,minutes,Industry avg,Avg voice usage
+5g_subscriber_share_pct,28.0,percent,TRAI 2025,5G adoption target
+postpaid_subscriber_share_pct,18.0,percent,TRAI India,Postpaid mix benchmark
+premium_tier_share_pct,22.0,percent,Internal,Premium subscriber base share
+plan_migration_rate_pct,15.0,percent,Industry,Annual within-portfolio migration
+cost_to_acquire_payback_months,8.0,months,Internal,Months to recover CAC
+avg_tenure_months,36.0,months,TRAI,Avg subscriber lifetime
+nps_target,45.0,points,Internal,Net Promoter Score target
+digital_self_service_pct,55.0,percent,Industry,Digital channel mix

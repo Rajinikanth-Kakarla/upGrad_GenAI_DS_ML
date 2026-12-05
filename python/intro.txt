@@ -1,0 +1,61 @@
+what is python?
+is a hight level interpreted language known for simplicity and readability
+
+what is programming? 
+process of giving instr to computer to perform task.
+
+features:
+simple sytax
+easy to learn
+rapid development
+interpreted
+platform independent
+large community
+
+application: ai, ml, webdevelopment
+
+keywords: they are reserved words which cant be used as var
+
+variable: it is a contanier to store data
+rules: start with _ and abc/ABC NOT with number 0-9 but can contain number
+
+data types: 
+integer: int whole numbers
+floats: with decimals
+stringss: str
+lists: []
+tuple:()
+sets:{}
+dict:{1:2}
+
+type casting: to convert type of variable
+
+checking type: print(type(#value))
+
+taking user input using input() 
+
+printing 2 or more values using print(f"this is for{},and this is for{}")
+
+single line comments: #
+multi line comments: ''' '''
+
+escape sequence: using in strings using spl. characters like. \n (newline) \t (tab) \\ (backslash) \" (double quote) \' (single quote)
+
+print() is a function to display output
+sep and end to customise output
+sep - for seprating at defined character
+
+operators:
+arthimatic: + addition,- subtract,* multiplication,/ divison,// floor divison,% modulas,** exponetial
+comparision operators: == equals to, != not equals to, >= greater than equal to, <= less than equal to,> greater than,< less than 
+    - it gives o/p in true or false
+logical operators: AND when both are true,OR when one is true,NOT swaps true to false and viseversa
+assignment operators: =,!,+=,-=,/=,%=,**=,//=
+membership operatorS: IN, NOT IN
+identity operator: IS, IS NOT
+
+summary:
+variable store data, python supports multiple data types
+typecasting allows you to convert btw data types
+use input() to take user input and print to display o/p
+python provides varity of operatorS for performing operation on data

@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Mastery — Study Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f5f0e8;
+    --accent: #c8410a;
+    --accent2: #1a5c8a;
+    --accent3: #2e7d32;
+    --muted: #7a7060;
+    --border: #d4c9b0;
+    --code-bg: #1e1b16;
+    --code-text: #e8dfc8;
+    --highlight: #fff3cd;
+    --tip-bg: #e8f4f8;
+    --warn-bg: #fce8e8;
+    --section-w: 860px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  /* ── HEADER ── */
+  .hero {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 72px 40px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 18px,
+      rgba(255,255,255,.03) 18px,
+      rgba(255,255,255,.03) 19px
+    );
+  }
+  .hero-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 6vw, 72px);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 20px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    font-weight: 300;
+    font-size: 17px;
+    color: #b0a898;
+    max-width: 520px;
+    margin: 0 auto 32px;
+  }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 2px;
+    color: #c8bfb0;
+  }
+
+  /* ── NAV ── */
+  .toc-wrap {
+    background: var(--ink);
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding: 24px 40px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .toc {
+    max-width: var(--section-w);
+    margin: 0 auto;
+    display: flex; flex-wrap: wrap; gap: 6px 16px;
+    align-items: center;
+  }
+  .toc-head {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-right: 8px;
+  }
+  .toc a {
+    font-size: 12px;
+    color: #a09888;
+    text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace;
+    transition: color .2s;
+  }
+  .toc a:hover { color: var(--paper); }
+
+  /* ── MAIN ── */
+  main { max-width: var(--section-w); margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── SECTION ── */
+  .section {
+    margin-top: 72px;
+    padding-bottom: 56px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section:last-child { border-bottom: none; }
+
+  .sec-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    line-height: 1.2;
+  }
+  .section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent2);
+    margin: 32px 0 12px;
+  }
+  .section h4 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin: 24px 0 8px;
+  }
+
+  p { margin-bottom: 12px; }
+
+  /* ── CODE ── */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 20px 24px;
+    border-radius: 4px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 16px 0;
+    border-left: 3px solid var(--accent);
+  }
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    background: rgba(200,65,10,.10);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  /* SQL syntax highlighting helpers */
+  .kw  { color: #7ecfff; }
+  .fn  { color: #ffd700; }
+  .str { color: #98e09a; }
+  .num { color: #ffb347; }
+  .cmt { color: #786f5a; font-style: italic; }
+  .tbl { color: #da9eff; }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; margin: 16px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  th {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 8px 14px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  td { padding: 7px 14px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: rgba(0,0,0,.03); }
+
+  /* ── CALLOUTS ── */
+  .tip, .warn, .key {
+    padding: 14px 18px;
+    border-radius: 3px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .tip {
+    background: var(--tip-bg);
+    border-left: 3px solid var(--accent2);
+  }
+  .warn {
+    background: var(--warn-bg);
+    border-left: 3px solid #c62828;
+  }
+  .key {
+    background: var(--highlight);
+    border-left: 3px solid #f9a825;
+  }
+  .tip strong, .warn strong, .key strong {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+    opacity: .7;
+  }
+
+  /* ── LISTS ── */
+  ul, ol { padding-left: 22px; margin-bottom: 12px; }
+  li { margin-bottom: 5px; }
+  li::marker { color: var(--accent); }
+
+  /* ── PRACTICE ── */
+  .practice {
+    background: #f0ede5;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-top: 32px;
+  }
+  .practice-head {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .practice ol { margin-bottom: 0; }
+
+  /* ── JOIN DIAGRAM ── */
+  .diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 20px 0;
+  }
+  .circle {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .cA { background: rgba(26,92,138,.35); border: 2px solid var(--accent2); margin-right: -30px; z-index:1; }
+  .cB { background: rgba(200,65,10,.30); border: 2px solid var(--accent); margin-left: -30px; }
+  .diagram-label { font-size: 12px; color: var(--muted); text-align: center; margin-top: 4px; }
+
+  /* ── CHEAT SHEET ── */
+  .cheat { background: var(--ink); color: var(--paper); padding: 48px 40px; margin-top: 72px; border-radius: 6px; }
+  .cheat h2 { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--paper); margin-bottom: 8px; }
+  .cheat-sub { color: #a09888; font-size: 14px; margin-bottom: 32px; }
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+  .cheat-card { border: 1px solid rgba(255,255,255,.12); border-radius: 4px; padding: 16px 20px; }
+  .cheat-card h3 { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin-bottom: 10px; }
+  .cheat-card ul { padding-left: 0; list-style: none; }
+  .cheat-card li { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #c8bfb0; margin-bottom: 4px; padding-left: 14px; position: relative; }
+  .cheat-card li::before { content: '›'; position: absolute; left: 0; color: var(--accent); }
+
+  /* ── FOOTER ── */
+  footer { text-align: center; padding: 32px; font-size: 12px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+
+  @media (max-width: 600px) {
+    .toc-wrap { display: none; }
+    .hero { padding: 48px 20px 40px; }
+    main { padding: 0 16px 60px; }
+    .cheat { padding: 32px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="hero-label">// Complete Study Guide</div>
+  <h1>SQL <span>Mastery</span><br>Study Notes</h1>
+  <p class="hero-sub">From string functions to advanced joins — everything you need, clearly explained with examples.</p>
+  <div class="hero-tags">
+    <span class="tag">String Functions</span>
+    <span class="tag">Date-Time</span>
+    <span class="tag">Regex</span>
+    <span class="tag">Subqueries</span>
+    <span class="tag">CTEs</span>
+    <span class="tag">Views</span>
+    <span class="tag">Joins</span>
+    <span class="tag">Set Operations</span>
+  </div>
+</div>
+
+<!-- ══ TOC NAV ══ -->
+<div class="toc-wrap">
+  <div class="toc">
+    <span class="toc-head">Jump to →</span>
+    <a href="#s1">String & Date</a>
+    <a href="#s2">Regex</a>
+    <a href="#s3">Subqueries</a>
+    <a href="#s4">CTEs</a>
+    <a href="#s5">Views</a>
+    <a href="#s6">Set Theory</a>
+    <a href="#s7">Joins</a>
+    <a href="#s8">Joins Demo</a>
+    <a href="#s9">Outer Joins</a>
+    <a href="#s10">Views+Joins</a>
+    <a href="#s11">Set Ops</a>
+    <a href="#s12">Advanced</a>
+    <a href="#cheat">Cheat Sheet</a>
+  </div>
+</div>
+
+<main>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 1 — STRING & DATE-TIME FUNCTIONS
+═══════════════════════════════════════════════ -->
+<section class="section" id="s1">
+  <div class="sec-num">// 01</div>
+  <h2>String &amp; Date-Time Functions</h2>
+
+  <p>SQL provides built-in <strong>functions</strong> that let you manipulate text and dates directly inside your queries — no external code needed.</p>
+
+  <h3>String Functions</h3>
+
+  <h4>1. UPPER / LOWER — Change Case</h4>
+  <pre><code><span class="kw">SELECT</span> <span class="fn">UPPER</span>(<span class="str">'hello world'</span>);   <span class="cmt">-- 'HELLO WORLD'</span>
+<span class="kw">SELECT</span> <span class="fn">LOWER</span>(<span class="str">'SQL ROCKS'</span>);     <span class="cmt">-- 'sql rocks'</span></code></pre>
+
+  <h4>2. LENGTH — Count Characters</h4>
+  <pre><code><span class="kw">SELECT</span> <span class="fn">LENGTH</span>(<span class="str">'database'</span>);       <span class="cmt">-- 8</span>
+<span class="kw">SELECT</span> name, <span class="fn">LENGTH</span>(name) <span class="kw">AS</span> name_len <span class="kw">FROM</span> <span class="tbl">employees</span>;</code></pre>
+
+  <h4>3. TRIM / LTRIM / RTRIM — Remove Spaces</h4>
+  <pre><code><span class="kw">SELECT</span> <span class="fn">TRIM</span>(<span class="str">'  hello  '</span>);    <span class="cmt">-- 'hello'</span>
+<span class="kw">SELECT</span> <span class="fn">LTRIM</span>(<span class="str">'  hello  '</span>);   <span class="cmt">-- 'hello  ' (left only)</span>
+<span class="kw">SELECT</span> <span class="fn">RTRIM</span>(<span class="str">'  hello  '</span>);   <span class="cmt">-- '  hello' (right only)</span></code></pre>
+
+  <h4>4. SUBSTRING — Extract Part of a String</h4>
+  <pre><code><span class="cmt">-- SUBSTRING(string, start_position, length)</span>
+<span class="kw">SELECT</span> <span class="fn">SUBSTRING</span>(<span class="str">'SQL Master'</span>, <span class="num">5</span>, <span class="num">6</span>);  <span class="cmt">-- 'Master'</span>
+<span class="kw">SELECT</span> <span class="fn">SUBSTR</span>(<span class="str">'Hello World'</span>, <span class="num">1</span>, <span class="num">5</span>);    <span class="cmt">-- 'Hello'</span></code></pre>
+
+  <h4>5. CONCAT — Join Strings</h4>
+  <pre><code><span class="kw">SELECT</span> <span class="fn">CONCAT</span>(first_name, <span class="str">' '</span>, last_name) <span class="kw">AS</span> full_name
+<span class="kw">FROM</span> <span class="tbl">employees</span>;
+
+<span class="cmt">-- Shorthand using || (PostgreSQL, SQLite)</span>
+<span class="kw">SELECT</span> first_name || <span class="str">' '</span> || last_name <span class="kw">AS</span> full_name
+<span class="kw">FROM</span> <span class="tbl">employees</span>;</code></pre>
+
+  <h4>6. REPLACE — Swap Text</h4>
+  <pre><code><span class="kw">SELECT</span> <span class="fn">REPLACE</span>(<span class="str">'Hello World'</span>, <span class="str">'World'</span>, <span class="str">'SQL'</span>);
+<span class="cmt">-- Result: 'Hello SQL'</span></code></pre>
+
+  <h4>7. INSTR / POSITION / CHARINDEX — Find Character Position</h4>
+  <pre><code><span class="cmt">-- MySQL / SQLite</span>
+<span class="kw">SELECT</span> <span class="fn">INSTR</span>(<span class="str">'database'</span>, <span class="str">'base'</span>);    <span class="cmt">-- 5</span>
+
+<span class="cmt">-- PostgreSQL</span>
+<span class="kw">SELECT</span> <span class="fn">POSITION</span>(<span class="str">'base'</span> <span class="kw">IN</span> <span class="str">'database'</span>);  <span class="cmt">-- 5</span>
+
+<span class="cmt">-- SQL Server</span>
+<span class="kw">SELECT</span> <span class="fn">CHARINDEX</span>(<span class="str">'base'</span>, <span class="str">'database'</span>);  <span class="cmt">-- 5</span></code></pre>
+
+  <h4>8. LPAD / RPAD — Pad Strings</h4>
+  <pre><code><span class="kw">SELECT</span> <span class="fn">LPAD</span>(<span class="str">'42'</span>, <span class="num">5</span>, <span class="str">'0'</span>);  <span class="cmt">-- '00042'</span>
+<span class="kw">SELECT</span> <span class="fn">RPAD</span>(<span class="str">'SQL'</span>, <span class="num">6</span>, <span class="str">'-'</span>);  <span class="cmt">-- 'SQL---'</span></code></pre>
+
+  <h3>Date-Time Functions</h3>
+
+  <h4>Get Current Date/Time</h4>
+  <pre><code><span class="kw">SELECT</span> <span class="fn">NOW</span>();            <span class="cmt">-- 2024-03-15 14:23:05  (date + time)</span>
+<span class="kw">SELECT</span> <span class="fn">CURDATE</span>();        <span class="cmt">-- 2024-03-15            (date only, MySQL)</span>
+<span class="kw">SELECT</span> <span class="fn">CURRENT_DATE</span>;    <span class="cmt">-- 2024-03-15            (standard SQL)</span>
+<span class="kw">SELECT</span> <span class="fn">CURRENT_TIME</span>;    <span class="cmt">-- 14:23:05</span></code></pre>
+
+  <h4>Extract Parts of a Date</h4>
+  <pre><code><span class="kw">SELECT</span> <span class="fn">YEAR</span>(<span class="str">'2024-03-15'</span>);    <span class="cmt">-- 2024</span>
+<span class="kw">SELECT</span> <span class="fn">MONTH</span>(<span class="str">'2024-03-15'</span>);   <span class="cmt">-- 3</span>
+<span class="kw">SELECT</span> <span class="fn">DAY</span>(<span class="str">'2024-03-15'</span>);     <span class="cmt">-- 15</span>
+
+<span class="cmt">-- EXTRACT is standard SQL</span>
+<span class="kw">SELECT</span> <span class="fn">EXTRACT</span>(YEAR <span class="kw">FROM</span> hire_date) <span class="kw">AS</span> hire_year
+<span class="kw">FROM</span> <span class="tbl">employees</span>;</code></pre>
+
+  <h4>Date Arithmetic</h4>
+  <pre><code><span class="cmt">-- MySQL</span>
+<span class="kw">SELECT</span> <span class="fn">DATE_ADD</span>(<span class="str">'2024-01-01'</span>, <span class="kw">INTERVAL</span> <span class="num">30</span> DAY);  <span class="cmt">-- 2024-01-31</span>
+<span class="kw">SELECT</span> <span class="fn">DATE_SUB</span>(<span class="str">'2024-03-15'</span>, <span class="kw">INTERVAL</span> <span class="num">1</span> MONTH); <span class="cmt">-- 2024-02-15</span>
+<span class="kw">SELECT</span> <span class="fn">DATEDIFF</span>(<span class="str">'2024-03-15'</span>, <span class="str">'2024-01-01'</span>);    <span class="cmt">-- 74 (days)</span>
+
+<span class="cmt">-- Find employees hired in last 90 days</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">WHERE</span> hire_date >= <span class="fn">DATE_SUB</span>(<span class="fn">CURDATE</span>(), <span class="kw">INTERVAL</span> <span class="num">90</span> DAY);</code></pre>
+
+  <h4>Format Dates</h4>
+  <pre><code><span class="cmt">-- MySQL</span>
+<span class="kw">SELECT</span> <span class="fn">DATE_FORMAT</span>(<span class="str">'2024-03-15'</span>, <span class="str">'%d-%b-%Y'</span>);  <span class="cmt">-- 15-Mar-2024</span>
+
+<span class="cmt">-- PostgreSQL</span>
+<span class="kw">SELECT</span> <span class="fn">TO_CHAR</span>(hire_date, <span class="str">'DD Mon YYYY'</span>) <span class="kw">FROM</span> <span class="tbl">employees</span>;</code></pre>
+
+  <div class="tip">
+    <strong>💡 Tip</strong>
+    Different databases have slightly different date functions. MySQL uses <code>CURDATE()</code>, PostgreSQL uses <code>CURRENT_DATE</code>, and SQL Server uses <code>GETDATE()</code>. The concept is the same — syntax differs!
+  </div>
+
+  <div class="warn">
+    <strong>⚠ Common Mistake</strong>
+    Always store dates in <code>YYYY-MM-DD</code> format. Storing as <code>DD/MM/YYYY</code> text will break date comparisons and arithmetic.
+  </div>
+
+  <div class="practice">
+    <div class="practice-head">✏ Practice Questions</div>
+    <ol>
+      <li>Write a query to display employee names in UPPERCASE from an <code>employees</code> table.</li>
+      <li>Extract only the first 3 characters of each product name from a <code>products</code> table.</li>
+      <li>Find all orders placed in the year 2023 from an <code>orders</code> table with an <code>order_date</code> column.</li>
+      <li>Display a full name by concatenating <code>first_name</code> and <code>last_name</code> with a space.</li>
+      <li>How many days have passed since each employee was hired? Show <code>name</code> and <code>days_employed</code>.</li>
+    </ol>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 — REGULAR EXPRESSIONS
+═══════════════════════════════════════════════ -->
+<section class="section" id="s2">
+  <div class="sec-num">// 02</div>
+  <h2>Regular Expressions</h2>
+
+  <p>A <strong>Regular Expression (Regex)</strong> is a pattern used to search, match, or validate text. SQL supports regex for powerful pattern matching beyond simple <code>LIKE</code>.</p>
+
+  <h3>LIKE vs REGEXP</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Feature</th><th>LIKE</th><th>REGEXP</th></tr></thead>
+    <tbody>
+      <tr><td>Wildcard — any chars</td><td><code>%</code></td><td><code>.*</code></td></tr>
+      <tr><td>Wildcard — one char</td><td><code>_</code></td><td><code>.</code></td></tr>
+      <tr><td>Character set</td><td>Not supported</td><td><code>[abc]</code></td></tr>
+      <tr><td>Start/End anchors</td><td>Partial via position</td><td><code>^</code> / <code>$</code></td></tr>
+      <tr><td>Complexity</td><td>Simple</td><td>Complex patterns</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Common Regex Patterns</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Pattern</th><th>Meaning</th><th>Example Match</th></tr></thead>
+    <tbody>
+      <tr><td><code>^</code></td><td>Start of string</td><td><code>^SQL</code> → "SQL Master"</td></tr>
+      <tr><td><code>$</code></td><td>End of string</td><td><code>end$</code> → "the end"</td></tr>
+      <tr><td><code>.</code></td><td>Any single character</td><td><code>c.t</code> → "cat", "cut"</td></tr>
+      <tr><td><code>*</code></td><td>Zero or more of previous</td><td><code>ab*</code> → "a", "ab", "abb"</td></tr>
+      <tr><td><code>+</code></td><td>One or more of previous</td><td><code>ab+</code> → "ab", "abb"</td></tr>
+      <tr><td><code>[abc]</code></td><td>Any of a, b, or c</td><td><code>[aeiou]</code> → vowels</td></tr>
+      <tr><td><code>[^abc]</code></td><td>NOT a, b, or c</td><td><code>[^0-9]</code> → non-digits</td></tr>
+      <tr><td><code>[a-z]</code></td><td>Range of characters</td><td><code>[A-Z]</code> → uppercase</td></tr>
+      <tr><td><code>{n}</code></td><td>Exactly n times</td><td><code>[0-9]{3}</code> → "123"</td></tr>
+      <tr><td><code>{n,m}</code></td><td>Between n and m times</td><td><code>[a-z]{2,5}</code></td></tr>
+      <tr><td><code>|</code></td><td>OR</td><td><code>cat|dog</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Using REGEXP in SQL</h3>
+
+  <h4>MySQL / MariaDB</h4>
+  <pre><code><span class="cmt">-- Emails: must contain @ and end with .com</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">users</span>
+<span class="kw">WHERE</span> email <span class="fn">REGEXP</span> <span class="str">'^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\\.com$'</span>;
+
+<span class="cmt">-- Names starting with 'A' or 'B'</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">customers</span>
+<span class="kw">WHERE</span> name <span class="fn">REGEXP</span> <span class="str">'^[AB]'</span>;
+
+<span class="cmt">-- Phone numbers: exactly 10 digits</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">contacts</span>
+<span class="kw">WHERE</span> phone <span class="fn">REGEXP</span> <span class="str">'^[0-9]{10}$'</span>;
+
+<span class="cmt">-- Words ending in 'ing'</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">words</span>
+<span class="kw">WHERE</span> word <span class="fn">REGEXP</span> <span class="str">'ing$'</span>;</code></pre>
+
+  <h4>PostgreSQL (uses ~ operator)</h4>
+  <pre><code><span class="cmt">-- Case-sensitive match</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">users</span> <span class="kw">WHERE</span> email ~ <span class="str">'^[a-z]'</span>;
+
+<span class="cmt">-- Case-insensitive match</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">users</span> <span class="kw">WHERE</span> name ~* <span class="str">'^john'</span>;
+
+<span class="cmt">-- Does NOT match</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">users</span> <span class="kw">WHERE</span> email !~ <span class="str">'spam'</span>;</code></pre>
+
+  <div class="key">
+    <strong>🔑 Key Point</strong>
+    Use regex when LIKE is not powerful enough — e.g., validating email formats, finding phone numbers, matching specific patterns. Always test your regex patterns on small data first!
+  </div>
+
+  <div class="practice">
+    <div class="practice-head">✏ Practice Questions</div>
+    <ol>
+      <li>Find all customers whose names start with a vowel (A, E, I, O, U).</li>
+      <li>Find product codes that follow the pattern: 2 uppercase letters followed by 4 digits (e.g., AB1234).</li>
+      <li>Select emails that end with either <code>.com</code> or <code>.org</code>.</li>
+      <li>Find names that contain exactly 5 characters.</li>
+    </ol>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 3 — NESTED QUERIES (SUBQUERIES)
+═══════════════════════════════════════════════ -->
+<section class="section" id="s3">
+  <div class="sec-num">// 03</div>
+  <h2>Nested Queries (Subqueries)</h2>
+
+  <p>A <strong>subquery</strong> is a query written <em>inside</em> another query. It lets you use the result of one query as input to another — like asking a question whose answer depends on another question.</p>
+
+  <h3>Sample Tables</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th colspan="3">employees</th></tr><tr><th>emp_id</th><th>name</th><th>dept_id</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Alice</td><td>10</td></tr>
+      <tr><td>2</td><td>Bob</td><td>20</td></tr>
+      <tr><td>3</td><td>Carol</td><td>10</td></tr>
+      <tr><td>4</td><td>Dave</td><td>30</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="table-wrap" style="margin-top:12px">
+  <table>
+    <thead><tr><th colspan="3">salaries</th></tr><tr><th>emp_id</th><th>salary</th><th>dept_id</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>75000</td><td>10</td></tr>
+      <tr><td>2</td><td>55000</td><td>20</td></tr>
+      <tr><td>3</td><td>90000</td><td>10</td></tr>
+      <tr><td>4</td><td>60000</td><td>30</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Types of Subqueries</h3>
+
+  <h4>1. Scalar Subquery — Returns a Single Value</h4>
+  <pre><code><span class="cmt">-- Find employees earning above the average salary</span>
+<span class="kw">SELECT</span> name, salary
+<span class="kw">FROM</span> <span class="tbl">salaries</span> <span class="kw">JOIN</span> <span class="tbl">employees</span> <span class="kw">USING</span>(emp_id)
+<span class="kw">WHERE</span> salary > (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(salary) <span class="kw">FROM</span> <span class="tbl">salaries</span>
+);
+<span class="cmt">-- AVG = 70000, so Alice (75k) and Carol (90k) are returned</span></code></pre>
+
+  <h4>2. Row Subquery — Returns a Single Row</h4>
+  <pre><code><span class="cmt">-- Find the employee with the exact same dept and salary as emp_id=1</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">salaries</span>
+<span class="kw">WHERE</span> (dept_id, salary) = (
+    <span class="kw">SELECT</span> dept_id, salary <span class="kw">FROM</span> <span class="tbl">salaries</span> <span class="kw">WHERE</span> emp_id = <span class="num">1</span>
+);</code></pre>
+
+  <h4>3. Table Subquery — Returns Multiple Rows</h4>
+  <pre><code><span class="cmt">-- Employees in the same departments as top earners (>70k)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">WHERE</span> dept_id <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> dept_id <span class="kw">FROM</span> <span class="tbl">salaries</span>
+    <span class="kw">WHERE</span> salary > <span class="num">70000</span>
+);</code></pre>
+
+  <h4>4. Correlated Subquery — References Outer Query</h4>
+  <pre><code><span class="cmt">-- Find employees earning more than their department's average</span>
+<span class="kw">SELECT</span> e.name, s.salary
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">JOIN</span> <span class="tbl">salaries</span> s <span class="kw">ON</span> e.emp_id = s.emp_id
+<span class="kw">WHERE</span> s.salary > (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(s2.salary)
+    <span class="kw">FROM</span> <span class="tbl">salaries</span> s2
+    <span class="kw">WHERE</span> s2.dept_id = s.dept_id  <span class="cmt">-- links to outer query</span>
+);</code></pre>
+
+  <h4>5. Subquery in FROM (Derived Table)</h4>
+  <pre><code><span class="cmt">-- Treat a subquery as a temporary table</span>
+<span class="kw">SELECT</span> dept_id, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">salaries</span> <span class="kw">WHERE</span> salary > <span class="num">50000</span>
+) <span class="kw">AS</span> high_earners
+<span class="kw">GROUP BY</span> dept_id;</code></pre>
+
+  <h4>EXISTS / NOT EXISTS</h4>
+  <pre><code><span class="cmt">-- Employees who DO have a salary record</span>
+<span class="kw">SELECT</span> name <span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">WHERE</span> <span class="kw">EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">salaries</span> s <span class="kw">WHERE</span> s.emp_id = e.emp_id
+);
+
+<span class="cmt">-- Employees with NO salary record</span>
+<span class="kw">SELECT</span> name <span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">WHERE</span> <span class="kw">NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">salaries</span> s <span class="kw">WHERE</span> s.emp_id = e.emp_id
+);</code></pre>
+
+  <div class="tip">
+    <strong>💡 Tip</strong>
+    Use <code>EXISTS</code> instead of <code>IN</code> when checking large subqueries — it's often faster because it stops as soon as a match is found.
+  </div>
+
+  <div class="practice">
+    <div class="practice-head">✏ Practice Questions</div>
+    <ol>
+      <li>Find all products whose price is above the average price of all products.</li>
+      <li>Get the names of customers who have placed at least one order.</li>
+      <li>Find the department with the highest total salary budget.</li>
+      <li>List employees who earn more than every employee in department 30 (use ALL).</li>
+    </ol>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 4 — CTEs
+═══════════════════════════════════════════════ -->
+<section class="section" id="s4">
+  <div class="sec-num">// 04</div>
+  <h2>Common Table Expressions (CTEs)</h2>
+
+  <p>A <strong>CTE</strong> is a named temporary result set you define <em>before</em> your main query using the <code>WITH</code> keyword. Think of it as giving a name to a subquery so you can reference it cleanly.</p>
+
+  <h3>Basic Syntax</h3>
+  <pre><code><span class="kw">WITH</span> cte_name <span class="kw">AS</span> (
+    <span class="cmt">-- your subquery here</span>
+    <span class="kw">SELECT</span> ...
+    <span class="kw">FROM</span> ...
+    <span class="kw">WHERE</span> ...
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> cte_name;</code></pre>
+
+  <h3>CTE vs Subquery</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Feature</th><th>Subquery</th><th>CTE</th></tr></thead>
+    <tbody>
+      <tr><td>Readability</td><td>Can get nested and messy</td><td>Clean, named, readable</td></tr>
+      <tr><td>Reusability</td><td>Cannot reuse same subquery</td><td>Can reference multiple times</td></tr>
+      <tr><td>Recursion</td><td>Not possible</td><td>Possible with RECURSIVE</td></tr>
+      <tr><td>Debugging</td><td>Hard</td><td>Easy (test CTE alone)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Example 1 — Simple CTE</h3>
+  <pre><code><span class="cmt">-- Find departments where average salary > 65000</span>
+<span class="kw">WITH</span> dept_avg <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> dept_id, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_salary
+    <span class="kw">FROM</span> <span class="tbl">salaries</span>
+    <span class="kw">GROUP BY</span> dept_id
+)
+<span class="kw">SELECT</span> dept_id, avg_salary
+<span class="kw">FROM</span> dept_avg
+<span class="kw">WHERE</span> avg_salary > <span class="num">65000</span>;</code></pre>
+
+  <h3>Example 2 — Multiple CTEs</h3>
+  <pre><code><span class="kw">WITH</span>
+high_earners <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> emp_id <span class="kw">FROM</span> <span class="tbl">salaries</span> <span class="kw">WHERE</span> salary > <span class="num">70000</span>
+),
+dept10 <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> emp_id, name <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> dept_id = <span class="num">10</span>
+)
+<span class="kw">SELECT</span> d.name
+<span class="kw">FROM</span> dept10 d
+<span class="kw">JOIN</span> high_earners h <span class="kw">ON</span> d.emp_id = h.emp_id;</code></pre>
+
+  <h3>Recursive CTE — Hierarchical Data</h3>
+  <pre><code><span class="cmt">-- Traverse an org chart (manager hierarchy)</span>
+<span class="cmt">-- Table: employees(emp_id, name, manager_id)</span>
+
+<span class="kw">WITH RECURSIVE</span> org_chart <span class="kw">AS</span> (
+    <span class="cmt">-- Anchor: start with top-level manager</span>
+    <span class="kw">SELECT</span> emp_id, name, manager_id, <span class="num">1</span> <span class="kw">AS</span> level
+    <span class="kw">FROM</span> <span class="tbl">employees</span>
+    <span class="kw">WHERE</span> manager_id <span class="kw">IS NULL</span>
+
+    <span class="kw">UNION ALL</span>
+
+    <span class="cmt">-- Recursive: find employees under each manager</span>
+    <span class="kw">SELECT</span> e.emp_id, e.name, e.manager_id, oc.level + <span class="num">1</span>
+    <span class="kw">FROM</span> <span class="tbl">employees</span> e
+    <span class="kw">JOIN</span> org_chart oc <span class="kw">ON</span> e.manager_id = oc.emp_id
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> org_chart <span class="kw">ORDER BY</span> level;</code></pre>
+
+  <div class="key">
+    <strong>🔑 Key Point</strong>
+    A Recursive CTE has two parts: the <strong>Anchor member</strong> (base case, no recursion) and the <strong>Recursive member</strong> (references the CTE itself). They are combined with <code>UNION ALL</code>.
+  </div>
+
+  <div class="practice">
+    <div class="practice-head">✏ Practice Questions</div>
+    <ol>
+      <li>Rewrite a subquery that finds products above average price using a CTE instead.</li>
+      <li>Create a CTE that counts orders per customer, then select customers with more than 5 orders.</li>
+      <li>Write a recursive CTE to generate numbers from 1 to 10.</li>
+    </ol>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 5 — VIEWS
+═══════════════════════════════════════════════ -->
+<section class="section" id="s5">
+  <div class="sec-num">// 05</div>
+  <h2>Views</h2>
+
+  <p>A <strong>View</strong> is a <em>saved query</em> stored in the database with a name — like a virtual table. When you query a view, the underlying query runs automatically.</p>
+
+  <h3>Why Use Views?</h3>
+  <ul>
+    <li><strong>Simplicity</strong>: Hide complex joins/logic behind a simple name</li>
+    <li><strong>Security</strong>: Show only specific columns to certain users</li>
+    <li><strong>Reusability</strong>: Query the same logic repeatedly without rewriting</li>
+    <li><strong>Consistency</strong>: Everyone uses the same definition</li>
+  </ul>
+
+  <h3>Create a View</h3>
+  <pre><code><span class="cmt">-- Create a view of active employees with their salaries</span>
+<span class="kw">CREATE VIEW</span> <span class="tbl">active_employee_salaries</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    e.emp_id,
+    e.name,
+    e.dept_id,
+    s.salary
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">JOIN</span> <span class="tbl">salaries</span> s <span class="kw">ON</span> e.emp_id = s.emp_id
+<span class="kw">WHERE</span> e.status = <span class="str">'active'</span>;</code></pre>
+
+  <h3>Query a View (like a table)</h3>
+  <pre><code><span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">active_employee_salaries</span>;
+
+<span class="kw">SELECT</span> name, salary
+<span class="kw">FROM</span> <span class="tbl">active_employee_salaries</span>
+<span class="kw">WHERE</span> dept_id = <span class="num">10</span>;</code></pre>
+
+  <h3>Modify &amp; Drop a View</h3>
+  <pre><code><span class="cmt">-- Replace/update a view</span>
+<span class="kw">CREATE OR REPLACE VIEW</span> <span class="tbl">active_employee_salaries</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> e.emp_id, e.name, s.salary, e.dept_id
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">JOIN</span> <span class="tbl">salaries</span> s <span class="kw">ON</span> e.emp_id = s.emp_id;
+
+<span class="cmt">-- Delete a view</span>
+<span class="kw">DROP VIEW</span> active_employee_salaries;</code></pre>
+
+  <h3>Updatable Views</h3>
+  <p>In some cases you can run <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> on a view — but only if the view is based on a <strong>single table</strong> without GROUP BY, DISTINCT, aggregate functions, or joins.</p>
+  <pre><code><span class="kw">CREATE VIEW</span> <span class="tbl">dept10_employees</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> emp_id, name <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> dept_id = <span class="num">10</span>;
+
+<span class="cmt">-- This UPDATE will work because the view maps to one table</span>
+<span class="kw">UPDATE</span> <span class="tbl">dept10_employees</span>
+<span class="kw">SET</span> name = <span class="str">'Alice Smith'</span>
+<span class="kw">WHERE</span> emp_id = <span class="num">1</span>;</code></pre>
+
+  <div class="warn">
+    <strong>⚠ Common Mistake</strong>
+    Views do NOT store data — they store the query. Every time you query the view, the underlying SQL runs fresh. For large tables, this may be slow. Use <strong>Materialized Views</strong> (PostgreSQL) to cache results.
+  </div>
+
+  <div class="practice">
+    <div class="practice-head">✏ Practice Questions</div>
+    <ol>
+      <li>Create a view called <code>high_value_orders</code> that shows orders with a total amount above 1000.</li>
+      <li>Create a view that hides the <code>salary</code> column but shows all other employee info.</li>
+      <li>What is the difference between a View and a CTE?</li>
+    </ol>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 6 — SET THEORY
+═══════════════════════════════════════════════ -->
+<section class="section" id="s6">
+  <div class="sec-num">// 06</div>
+  <h2>Set Theory in SQL</h2>
+
+  <p>SQL is built on mathematical <strong>Set Theory</strong>. Understanding sets helps you understand joins and set operations intuitively.</p>
+
+  <h3>Key Concepts</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Set Concept</th><th>SQL Equivalent</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Union (A ∪ B)</td><td>UNION</td><td>All rows in A or B (or both)</td></tr>
+      <tr><td>Intersection (A ∩ B)</td><td>INTERSECT</td><td>Rows in both A and B</td></tr>
+      <tr><td>Difference (A − B)</td><td>EXCEPT / MINUS</td><td>Rows in A but not in B</td></tr>
+      <tr><td>Cartesian Product (A × B)</td><td>CROSS JOIN</td><td>Every row of A paired with every row of B</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Visual Representation</h3>
+  <div style="display:flex; gap:32px; flex-wrap:wrap; margin:20px 0; align-items:flex-start;">
+    <div style="text-align:center">
+      <div class="diagram">
+        <div class="circle cA" style="background:rgba(26,92,138,.5)">A</div>
+        <div class="circle cB" style="background:rgba(200,65,10,.5)">B</div>
+      </div>
+      <div class="diagram-label">UNION — everything</div>
+    </div>
+    <div style="text-align:center">
+      <div class="diagram">
+        <div class="circle cA" style="background:rgba(26,92,138,.15)">A</div>
+        <div class="circle cB" style="background:rgba(200,65,10,.15)">B</div>
+      </div>
+      <div class="diagram-label" style="font-style:italic">← INTERSECT = overlap</div>
+    </div>
+  </div>
+
+  <h3>Rules for Set Operations</h3>
+  <ul>
+    <li>Both queries must have the <strong>same number of columns</strong></li>
+    <li>Corresponding columns must have <strong>compatible data types</strong></li>
+    <li>Column names come from the <strong>first query</strong></li>
+    <li><code>UNION</code> removes duplicates; <code>UNION ALL</code> keeps them</li>
+  </ul>
+
+  <div class="key">
+    <strong>🔑 Key Point</strong>
+    In set theory, a <strong>relation</strong> (table) is a set of tuples (rows). Every core SQL operation — SELECT, JOIN, UNION — is a set operation under the hood.
+  </div>
+
+  <div class="practice">
+    <div class="practice-head">✏ Practice Questions</div>
+    <ol>
+      <li>Which SQL operation represents "A minus B" (rows in A but not B)?</li>
+      <li>If Table A has 5 rows and Table B has 4 rows, how many rows does A CROSS JOIN B produce?</li>
+      <li>What is the difference between UNION and UNION ALL?</li>
+    </ol>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 7 — TYPES OF JOINS
+═══════════════════════════════════════════════ -->
+<section class="section" id="s7">
+  <div class="sec-num">// 07</div>
+  <h2>Types of Joins</h2>
+
+  <p>A <strong>JOIN</strong> combines rows from two or more tables based on a related column. There are several types, each returning a different subset of the combined data.</p>
+
+  <h3>The Join Family</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Join Type</th><th>Returns</th><th>NULLs?</th></tr></thead>
+    <tbody>
+      <tr><td>INNER JOIN</td><td>Only matching rows in BOTH tables</td><td>No</td></tr>
+      <tr><td>LEFT JOIN</td><td>All rows from left + matching from right</td><td>Yes (right side)</td></tr>
+      <tr><td>RIGHT JOIN</td><td>All rows from right + matching from left</td><td>Yes (left side)</td></tr>
+      <tr><td>FULL OUTER JOIN</td><td>All rows from both tables</td><td>Yes (both sides)</td></tr>
+      <tr><td>CROSS JOIN</td><td>Every combination (Cartesian product)</td><td>No</td></tr>
+      <tr><td>SELF JOIN</td><td>Table joined with itself</td><td>Depends on type</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Visual Summary</h3>
+  <pre><code>Table A (left)     Table B (right)
+──────────────     ───────────────
+  id | val            id | val
+  ───┼─────           ───┼─────
+   1 │ A1              2 │ B2
+   2 │ A2              3 │ B3
+   3 │ A3              4 │ B4
+
+INNER JOIN → rows where id matches: (2,A2,B2), (3,A3,B3)
+LEFT  JOIN → all A + matches:       (1,A1,NULL), (2,A2,B2), (3,A3,B3)
+RIGHT JOIN → all B + matches:       (2,A2,B2), (3,A3,B3), (NULL,NULL,B4)
+FULL  JOIN → all rows:              (1,A1,NULL), (2,A2,B2), (3,A3,B3), (NULL,NULL,B4)</code></pre>
+
+  <div class="tip">
+    <strong>💡 Tip</strong>
+    Think of INNER JOIN as the <em>overlap</em> in a Venn diagram. LEFT JOIN keeps all the left circle. RIGHT JOIN keeps all the right circle. FULL OUTER JOIN keeps everything in both circles.
+  </div>
+
+  <div class="practice">
+    <div class="practice-head">✏ Practice Questions</div>
+    <ol>
+      <li>Which join would you use to find customers who have NEVER placed an order?</li>
+      <li>What is returned by a CROSS JOIN of a 4-row table and a 3-row table?</li>
+      <li>What is the difference between LEFT JOIN and INNER JOIN?</li>
+    </ol>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 8 — JOINS DEMO
+═══════════════════════════════════════════════ -->
+<section class="section" id="s8">
+  <div class="sec-num">// 08</div>
+  <h2>Types of Joins — Demonstration</h2>
+
+  <h3>Sample Tables</h3>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th colspan="2">customers</th></tr><tr><th>cust_id</th><th>name</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Alice</td></tr>
+        <tr><td>2</td><td>Bob</td></tr>
+        <tr><td>3</td><td>Carol</td></tr>
+        <tr><td>4</td><td>Dave</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th colspan="2">orders</th></tr><tr><th>order_id</th><th>cust_id</th></tr></thead>
+      <tbody>
+        <tr><td>101</td><td>1</td></tr>
+        <tr><td>102</td><td>2</td></tr>
+        <tr><td>103</td><td>2</td></tr>
+        <tr><td>104</td><td>5</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <h3>INNER JOIN</h3>
+  <pre><code><span class="kw">SELECT</span> c.name, o.order_id
+<span class="kw">FROM</span> <span class="tbl">customers</span> c
+<span class="kw">INNER JOIN</span> <span class="tbl">orders</span> o <span class="kw">ON</span> c.cust_id = o.cust_id;</code></pre>
+  <div class="table-wrap"><table>
+    <thead><tr><th>name</th><th>order_id</th></tr></thead>
+    <tbody>
+      <tr><td>Alice</td><td>101</td></tr>
+      <tr><td>Bob</td><td>102</td></tr>
+      <tr><td>Bob</td><td>103</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:13px; color:var(--muted)">Carol, Dave excluded (no orders). Order 104 excluded (no customer match).</p>
+
+  <h3>LEFT JOIN</h3>
+  <pre><code><span class="kw">SELECT</span> c.name, o.order_id
+<span class="kw">FROM</span> <span class="tbl">customers</span> c
+<span class="kw">LEFT JOIN</span> <span class="tbl">orders</span> o <span class="kw">ON</span> c.cust_id = o.cust_id;</code></pre>
+  <div class="table-wrap"><table>
+    <thead><tr><th>name</th><th>order_id</th></tr></thead>
+    <tbody>
+      <tr><td>Alice</td><td>101</td></tr>
+      <tr><td>Bob</td><td>102</td></tr>
+      <tr><td>Bob</td><td>103</td></tr>
+      <tr><td>Carol</td><td>NULL</td></tr>
+      <tr><td>Dave</td><td>NULL</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>RIGHT JOIN</h3>
+  <pre><code><span class="kw">SELECT</span> c.name, o.order_id
+<span class="kw">FROM</span> <span class="tbl">customers</span> c
+<span class="kw">RIGHT JOIN</span> <span class="tbl">orders</span> o <span class="kw">ON</span> c.cust_id = o.cust_id;</code></pre>
+  <div class="table-wrap"><table>
+    <thead><tr><th>name</th><th>order_id</th></tr></thead>
+    <tbody>
+      <tr><td>Alice</td><td>101</td></tr>
+      <tr><td>Bob</td><td>102</td></tr>
+      <tr><td>Bob</td><td>103</td></tr>
+      <tr><td>NULL</td><td>104</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>CROSS JOIN</h3>
+  <pre><code><span class="cmt">-- Every customer paired with every order (4×4 = 16 rows)</span>
+<span class="kw">SELECT</span> c.name, o.order_id
+<span class="kw">FROM</span> <span class="tbl">customers</span> c
+<span class="kw">CROSS JOIN</span> <span class="tbl">orders</span> o;</code></pre>
+
+  <h3>SELF JOIN — Find Employees with Same Manager</h3>
+  <pre><code><span class="cmt">-- employees(emp_id, name, manager_id)</span>
+<span class="kw">SELECT</span>
+    e.name <span class="kw">AS</span> employee,
+    m.name <span class="kw">AS</span> manager
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">JOIN</span> <span class="tbl">employees</span> m <span class="kw">ON</span> e.manager_id = m.emp_id;</code></pre>
+
+  <div class="practice">
+    <div class="practice-head">✏ Practice Questions</div>
+    <ol>
+      <li>Using the customers/orders tables above, write a query to find customers who have placed more than 1 order.</li>
+      <li>Write a SELF JOIN query to find all pairs of employees in the same department.</li>
+    </ol>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 9 — OUTER JOINS DEMO
+═══════════════════════════════════════════════ -->
+<section class="section" id="s9">
+  <div class="sec-num">// 09</div>
+  <h2>Outer Joins — Demonstration</h2>
+
+  <p>Outer joins are essential when you need to preserve rows even when there is no match in the other table. They are crucial for finding "missing" data.</p>
+
+  <h3>Sample Tables</h3>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px">
+    <div class="table-wrap"><table>
+      <thead><tr><th colspan="2">students</th></tr><tr><th>stu_id</th><th>name</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Amy</td></tr>
+        <tr><td>2</td><td>Ben</td></tr>
+        <tr><td>3</td><td>Cal</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th colspan="2">grades</th></tr><tr><th>stu_id</th><th>grade</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>A</td></tr>
+        <tr><td>2</td><td>B</td></tr>
+        <tr><td>4</td><td>C</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <h3>LEFT OUTER JOIN — All Students</h3>
+  <pre><code><span class="kw">SELECT</span> s.name, g.grade
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">LEFT OUTER JOIN</span> <span class="tbl">grades</span> g <span class="kw">ON</span> s.stu_id = g.stu_id;</code></pre>
+  <div class="table-wrap"><table>
+    <thead><tr><th>name</th><th>grade</th></tr></thead>
+    <tbody>
+      <tr><td>Amy</td><td>A</td></tr>
+      <tr><td>Ben</td><td>B</td></tr>
+      <tr><td>Cal</td><td>NULL</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:13px; color:var(--muted)">Cal has no grade record — NULL appears. Student 4 in grades has no matching student — excluded.</p>
+
+  <h3>Finding Unmatched Rows (Anti-JOIN Pattern)</h3>
+  <pre><code><span class="cmt">-- Students with NO grade (anti-join)</span>
+<span class="kw">SELECT</span> s.name
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">LEFT JOIN</span> <span class="tbl">grades</span> g <span class="kw">ON</span> s.stu_id = g.stu_id
+<span class="kw">WHERE</span> g.stu_id <span class="kw">IS NULL</span>;
+<span class="cmt">-- Returns: Cal</span></code></pre>
+
+  <h3>FULL OUTER JOIN — Everyone</h3>
+  <pre><code><span class="kw">SELECT</span> s.name, g.grade
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">FULL OUTER JOIN</span> <span class="tbl">grades</span> g <span class="kw">ON</span> s.stu_id = g.stu_id;</code></pre>
+  <div class="table-wrap"><table>
+    <thead><tr><th>name</th><th>grade</th></tr></thead>
+    <tbody>
+      <tr><td>Amy</td><td>A</td></tr>
+      <tr><td>Ben</td><td>B</td></tr>
+      <tr><td>Cal</td><td>NULL</td></tr>
+      <tr><td>NULL</td><td>C</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="tip">
+    <strong>💡 MySQL Workaround</strong>
+    MySQL does not support FULL OUTER JOIN natively. Simulate it with: <code>LEFT JOIN … UNION … RIGHT JOIN</code>
+  </div>
+  <pre><code><span class="cmt">-- FULL OUTER JOIN simulation in MySQL</span>
+<span class="kw">SELECT</span> s.name, g.grade
+<span class="kw">FROM</span> <span class="tbl">students</span> s <span class="kw">LEFT JOIN</span> <span class="tbl">grades</span> g <span class="kw">ON</span> s.stu_id = g.stu_id
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> s.name, g.grade
+<span class="kw">FROM</span> <span class="tbl">students</span> s <span class="kw">RIGHT JOIN</span> <span class="tbl">grades</span> g <span class="kw">ON</span> s.stu_id = g.stu_id;</code></pre>
+
+  <div class="practice">
+    <div class="practice-head">✏ Practice Questions</div>
+    <ol>
+      <li>Write a query to list all products that have never been ordered (use LEFT JOIN + IS NULL).</li>
+      <li>Find employees who are not assigned to any department using a LEFT JOIN.</li>
+      <li>Simulate a FULL OUTER JOIN between <code>employees</code> and <code>departments</code> in MySQL.</li>
+    </ol>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 10 — VIEWS WITH JOINS
+═══════════════════════════════════════════════ -->
+<section class="section" id="s10">
+  <div class="sec-num">// 10</div>
+  <h2>Views with Joins</h2>
+
+  <p>Combining views with joins is a common real-world pattern. You can create a view that encapsulates a complex join query, then query it simply like a table.</p>
+
+  <h3>Example: Employee Details View</h3>
+  <pre><code><span class="cmt">-- Combines employees, departments, and salaries into one clean view</span>
+<span class="kw">CREATE VIEW</span> <span class="tbl">employee_details</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    e.emp_id,
+    e.name                     <span class="kw">AS</span> employee_name,
+    d.dept_name,
+    s.salary,
+    e.hire_date
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">JOIN</span> <span class="tbl">salaries</span>    s <span class="kw">ON</span> e.emp_id  = s.emp_id;</code></pre>
+
+  <pre><code><span class="cmt">-- Now queries become simple!</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employee_details</span>
+<span class="kw">WHERE</span> dept_name = <span class="str">'Engineering'</span>;
+
+<span class="kw">SELECT</span> dept_name, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal
+<span class="kw">FROM</span> <span class="tbl">employee_details</span>
+<span class="kw">GROUP BY</span> dept_name;</code></pre>
+
+  <h3>View with LEFT JOIN for Reporting</h3>
+  <pre><code><span class="cmt">-- Show all customers and their total order value (0 if no orders)</span>
+<span class="kw">CREATE VIEW</span> <span class="tbl">customer_order_summary</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    c.cust_id,
+    c.name,
+    <span class="fn">COUNT</span>(o.order_id)      <span class="kw">AS</span> total_orders,
+    <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(o.amount), <span class="num">0</span>) <span class="kw">AS</span> total_spent
+<span class="kw">FROM</span> <span class="tbl">customers</span> c
+<span class="kw">LEFT JOIN</span> <span class="tbl">orders</span> o <span class="kw">ON</span> c.cust_id = o.cust_id
+<span class="kw">GROUP BY</span> c.cust_id, c.name;</code></pre>
+
+  <div class="key">
+    <strong>🔑 Key Point</strong>
+    <code>COALESCE(value, 0)</code> replaces NULL with 0 — very useful when a LEFT JOIN returns NULL for numeric columns like sums or counts.
+  </div>
+
+  <h3>Querying a View with Filtering</h3>
+  <pre><code><span class="cmt">-- Find top customers from the view</span>
+<span class="kw">SELECT</span> name, total_spent
+<span class="kw">FROM</span> <span class="tbl">customer_order_summary</span>
+<span class="kw">WHERE</span> total_spent > <span class="num">5000</span>
+<span class="kw">ORDER BY</span> total_spent <span class="kw">DESC</span>;</code></pre>
+
+  <div class="practice">
+    <div class="practice-head">✏ Practice Questions</div>
+    <ol>
+      <li>Create a view that shows product name, category name, and stock count by joining <code>products</code> and <code>categories</code>.</li>
+      <li>Create a view that shows each student's name and their average grade across all courses.</li>
+      <li>Why is using <code>COALESCE</code> important in views with LEFT JOINs?</li>
+    </ol>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 11 — SET OPERATIONS
+═══════════════════════════════════════════════ -->
+<section class="section" id="s11">
+  <div class="sec-num">// 11</div>
+  <h2>Set Operations in SQL</h2>
+
+  <p>Set operations combine the results of two or more <code>SELECT</code> queries into a single result set. They are different from JOINs — they stack rows vertically, not horizontally.</p>
+
+  <h3>Setup Tables</h3>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px">
+    <div class="table-wrap"><table>
+      <thead><tr><th colspan="2">table_a — 2023 Customers</th></tr><tr><th>id</th><th>name</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Alice</td></tr>
+        <tr><td>2</td><td>Bob</td></tr>
+        <tr><td>3</td><td>Carol</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th colspan="2">table_b — 2024 Customers</th></tr><tr><th>id</th><th>name</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>Bob</td></tr>
+        <tr><td>3</td><td>Carol</td></tr>
+        <tr><td>4</td><td>Dave</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <h3>UNION — All Unique Customers (Both Years)</h3>
+  <pre><code><span class="kw">SELECT</span> id, name <span class="kw">FROM</span> <span class="tbl">table_a</span>
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> id, name <span class="kw">FROM</span> <span class="tbl">table_b</span>;</code></pre>
+  <div class="table-wrap"><table>
+    <thead><tr><th>id</th><th>name</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Alice</td></tr>
+      <tr><td>2</td><td>Bob</td></tr>
+      <tr><td>3</td><td>Carol</td></tr>
+      <tr><td>4</td><td>Dave</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>UNION ALL — Including Duplicates</h3>
+  <pre><code><span class="kw">SELECT</span> id, name <span class="kw">FROM</span> <span class="tbl">table_a</span>
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> id, name <span class="kw">FROM</span> <span class="tbl">table_b</span>;
+<span class="cmt">-- Returns 6 rows (Bob and Carol appear twice)</span></code></pre>
+
+  <h3>INTERSECT — Customers in BOTH Years</h3>
+  <pre><code><span class="kw">SELECT</span> id, name <span class="kw">FROM</span> <span class="tbl">table_a</span>
+<span class="kw">INTERSECT</span>
+<span class="kw">SELECT</span> id, name <span class="kw">FROM</span> <span class="tbl">table_b</span>;</code></pre>
+  <div class="table-wrap"><table>
+    <thead><tr><th>id</th><th>name</th></tr></thead>
+    <tbody>
+      <tr><td>2</td><td>Bob</td></tr>
+      <tr><td>3</td><td>Carol</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>EXCEPT / MINUS — 2023 Customers NOT in 2024</h3>
+  <pre><code><span class="cmt">-- PostgreSQL / SQL Server</span>
+<span class="kw">SELECT</span> id, name <span class="kw">FROM</span> <span class="tbl">table_a</span>
+<span class="kw">EXCEPT</span>
+<span class="kw">SELECT</span> id, name <span class="kw">FROM</span> <span class="tbl">table_b</span>;
+
+<span class="cmt">-- Oracle / older MySQL</span>
+<span class="kw">SELECT</span> id, name <span class="kw">FROM</span> <span class="tbl">table_a</span>
+<span class="kw">MINUS</span>
+<span class="kw">SELECT</span> id, name <span class="kw">FROM</span> <span class="tbl">table_b</span>;</code></pre>
+  <div class="table-wrap"><table>
+    <thead><tr><th>id</th><th>name</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Alice</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="warn">
+    <strong>⚠ Common Mistake</strong>
+    Set operations compare full rows — all columns must match for deduplication. UNION/INTERSECT/EXCEPT remove duplicate rows, not duplicate values in a single column.
+  </div>
+
+  <h3>Practical Example — Combining Sales Data</h3>
+  <pre><code><span class="cmt">-- Combine all product sales from Q1 and Q2 with deduplication</span>
+<span class="kw">SELECT</span> product_id, product_name <span class="kw">FROM</span> <span class="tbl">q1_sales</span>
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> product_id, product_name <span class="kw">FROM</span> <span class="tbl">q2_sales</span>
+<span class="kw">ORDER BY</span> product_name;</code></pre>
+
+  <div class="practice">
+    <div class="practice-head">✏ Practice Questions</div>
+    <ol>
+      <li>Find employees who worked in both 2022 AND 2023 from two separate year tables.</li>
+      <li>Find employees who left in 2023 (were in 2022 table but not 2023 table).</li>
+      <li>When should you use UNION ALL instead of UNION?</li>
+      <li>Write a query combining all cities from a <code>customers</code> and <code>suppliers</code> table (no duplicates).</li>
+    </ol>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SECTION 12 — ADVANCED SQL QUESTIONS
+═══════════════════════════════════════════════ -->
+<section class="section" id="s12">
+  <div class="sec-num">// 12</div>
+  <h2>Advanced SQL — Mixed Practice Problems</h2>
+
+  <p>These problems combine multiple topics. Work through them systematically — identify which concepts are needed, then build the query step by step.</p>
+
+  <h3>Schema Reference</h3>
+  <pre><code><span class="kw">CREATE TABLE</span> employees (emp_id, name, dept_id, hire_date, status);
+<span class="kw">CREATE TABLE</span> departments (dept_id, dept_name, location);
+<span class="kw">CREATE TABLE</span> salaries (emp_id, salary, effective_date);
+<span class="kw">CREATE TABLE</span> orders (order_id, cust_id, amount, order_date);
+<span class="kw">CREATE TABLE</span> customers (cust_id, name, email, city);</code></pre>
+
+  <h3>Problem 1 — CTE + Aggregation</h3>
+  <p><em>Find the top 3 departments by average salary, showing department name and average salary.</em></p>
+  <pre><code><span class="kw">WITH</span> dept_salaries <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        d.dept_name,
+        <span class="fn">AVG</span>(s.salary) <span class="kw">AS</span> avg_salary,
+        <span class="fn">COUNT</span>(e.emp_id) <span class="kw">AS</span> headcount
+    <span class="kw">FROM</span> <span class="tbl">departments</span> d
+    <span class="kw">JOIN</span> <span class="tbl">employees</span> e  <span class="kw">ON</span> d.dept_id = e.dept_id
+    <span class="kw">JOIN</span> <span class="tbl">salaries</span> s   <span class="kw">ON</span> e.emp_id = s.emp_id
+    <span class="kw">GROUP BY</span> d.dept_name
+)
+<span class="kw">SELECT</span> dept_name, <span class="fn">ROUND</span>(avg_salary, <span class="num">2</span>) <span class="kw">AS</span> avg_salary, headcount
+<span class="kw">FROM</span> dept_salaries
+<span class="kw">ORDER BY</span> avg_salary <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">3</span>;</code></pre>
+
+  <h3>Problem 2 — Subquery + String Function</h3>
+  <p><em>Find all customers whose email domain is 'gmail.com' AND who have placed at least one order above $500.</em></p>
+  <pre><code><span class="kw">SELECT</span>
+    c.name,
+    c.email,
+    <span class="fn">SUBSTRING_INDEX</span>(c.email, <span class="str">'@'</span>, -<span class="num">1</span>) <span class="kw">AS</span> domain
+<span class="kw">FROM</span> <span class="tbl">customers</span> c
+<span class="kw">WHERE</span> c.email <span class="fn">REGEXP</span> <span class="str">'@gmail\\.com$'</span>
+  <span class="kw">AND</span> c.cust_id <span class="kw">IN</span> (
+      <span class="kw">SELECT</span> cust_id
+      <span class="kw">FROM</span> <span class="tbl">orders</span>
+      <span class="kw">WHERE</span> amount > <span class="num">500</span>
+  );</code></pre>
+
+  <h3>Problem 3 — View + Date Function</h3>
+  <p><em>Create a view that shows employees hired in the last 2 years with their department and current salary.</em></p>
+  <pre><code><span class="kw">CREATE VIEW</span> <span class="tbl">recent_hires</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    e.name,
+    e.hire_date,
+    <span class="fn">DATEDIFF</span>(<span class="fn">CURDATE</span>(), e.hire_date) <span class="kw">AS</span> days_employed,
+    d.dept_name,
+    s.salary
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">JOIN</span> <span class="tbl">salaries</span>    s <span class="kw">ON</span> e.emp_id  = s.emp_id
+<span class="kw">WHERE</span> e.hire_date >= <span class="fn">DATE_SUB</span>(<span class="fn">CURDATE</span>(), <span class="kw">INTERVAL</span> <span class="num">2</span> YEAR);
+
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">recent_hires</span> <span class="kw">ORDER BY</span> hire_date <span class="kw">DESC</span>;</code></pre>
+
+  <h3>Problem 4 — Outer Join + SET Operation</h3>
+  <p><em>Find all customers who placed orders in 2023 but NOT in 2024.</em></p>
+  <pre><code><span class="kw">SELECT</span> <span class="kw">DISTINCT</span> cust_id <span class="kw">FROM</span> <span class="tbl">orders</span>
+<span class="kw">WHERE</span> <span class="fn">YEAR</span>(order_date) = <span class="num">2023</span>
+
+<span class="kw">EXCEPT</span>
+
+<span class="kw">SELECT</span> <span class="kw">DISTINCT</span> cust_id <span class="kw">FROM</span> <span class="tbl">orders</span>
+<span class="kw">WHERE</span> <span class="fn">YEAR</span>(order_date) = <span class="num">2024</span>;</code></pre>
+
+  <h3>Problem 5 — Recursive CTE + Self Join</h3>
+  <p><em>List all employees and their full management chain (who manages who all the way to CEO).</em></p>
+  <pre><code><span class="kw">WITH RECURSIVE</span> chain <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> emp_id, name, manager_id,
+           name <span class="kw">AS</span> chain_str, <span class="num">0</span> <span class="kw">AS</span> depth
+    <span class="kw">FROM</span> <span class="tbl">employees</span>
+    <span class="kw">WHERE</span> manager_id <span class="kw">IS NULL</span>  <span class="cmt">-- start at CEO</span>
+
+    <span class="kw">UNION ALL</span>
+
+    <span class="kw">SELECT</span> e.emp_id, e.name, e.manager_id,
+           <span class="fn">CONCAT</span>(c.chain_str, <span class="str">' → '</span>, e.name),
+           c.depth + <span class="num">1</span>
+    <span class="kw">FROM</span> <span class="tbl">employees</span> e
+    <span class="kw">JOIN</span> chain c <span class="kw">ON</span> e.manager_id = c.emp_id
+)
+<span class="kw">SELECT</span> name, chain_str <span class="kw">AS</span> management_chain, depth
+<span class="kw">FROM</span> chain
+<span class="kw">ORDER BY</span> depth, name;</code></pre>
+
+  <h3>Problem 6 — Correlated Subquery + Regex</h3>
+  <p><em>Find customers whose email is invalid (doesn't match email format) but who have made purchases.</em></p>
+  <pre><code><span class="kw">SELECT</span> c.name, c.email
+<span class="kw">FROM</span> <span class="tbl">customers</span> c
+<span class="kw">WHERE</span> c.email <span class="kw">NOT</span> <span class="fn">REGEXP</span> <span class="str">'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'</span>
+  <span class="kw">AND</span> <span class="kw">EXISTS</span> (
+      <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">orders</span> o
+      <span class="kw">WHERE</span> o.cust_id = c.cust_id
+  );</code></pre>
+
+  <div class="key">
+    <strong>🔑 Advanced Problem Strategy</strong>
+    When tackling complex SQL problems: (1) Identify what the output should look like, (2) Identify which tables hold that data, (3) Determine the join conditions, (4) Apply filters/aggregations, (5) Use CTEs to break into readable steps.
+  </div>
+
+  <div class="practice">
+    <div class="practice-head">✏ Final Challenge Problems</div>
+    <ol>
+      <li>Using a CTE, find the second-highest salary in each department.</li>
+      <li>Create a view showing monthly revenue trends (use DATE functions + GROUP BY).</li>
+      <li>Find customers who ordered every product in the catalog (division query).</li>
+      <li>Write a query that flags employees as 'Senior' (5+ years) or 'Junior' using <code>CASE</code> and date functions.</li>
+      <li>Using UNION, combine a list of all cities from <code>customers</code> and <code>employees</code> tables, showing which table each city came from.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+
+<!-- ══ CHEAT SHEET ══ -->
+<div style="max-width: var(--section-w); margin: 0 auto; padding: 0 24px;">
+<div class="cheat" id="cheat">
+  <h2>SQL Cheat Sheet</h2>
+  <p class="cheat-sub">Quick reference for all topics covered in these notes</p>
+  <div class="cheat-grid">
+
+    <div class="cheat-card">
+      <h3>String Functions</h3>
+      <ul>
+        <li>UPPER(str) / LOWER(str)</li>
+        <li>LENGTH(str)</li>
+        <li>TRIM / LTRIM / RTRIM</li>
+        <li>SUBSTRING(str, pos, len)</li>
+        <li>CONCAT(s1, s2, ...)</li>
+        <li>REPLACE(str, old, new)</li>
+        <li>LPAD(str, n, pad)</li>
+      </ul>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Date Functions</h3>
+      <ul>
+        <li>NOW() / CURDATE()</li>
+        <li>YEAR() / MONTH() / DAY()</li>
+        <li>DATEDIFF(d1, d2)</li>
+        <li>DATE_ADD(d, INTERVAL n)</li>
+        <li>DATE_FORMAT(d, fmt)</li>
+        <li>EXTRACT(part FROM date)</li>
+      </ul>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Regex Patterns</h3>
+      <ul>
+        <li>^ = start, $ = end</li>
+        <li>. = any single char</li>
+        <li>[abc] = any of a,b,c</li>
+        <li>[a-z] = range</li>
+        <li>* = 0+ times</li>
+        <li>+ = 1+ times</li>
+        <li>{n,m} = n to m times</li>
+      </ul>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Subquery Types</h3>
+      <ul>
+        <li>Scalar → single value</li>
+        <li>Row → single row</li>
+        <li>Table → multiple rows (IN)</li>
+        <li>Correlated → refs outer</li>
+        <li>Derived → in FROM clause</li>
+        <li>EXISTS / NOT EXISTS</li>
+      </ul>
+    </div>
+
+    <div class="cheat-card">
+      <h3>CTEs</h3>
+      <ul>
+        <li>WITH name AS (query)</li>
+        <li>Multiple: WITH a AS (), b AS ()</li>
+        <li>Recursive: WITH RECURSIVE</li>
+        <li>Anchor + UNION ALL + recursive</li>
+        <li>Use for readability & reuse</li>
+      </ul>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Views</h3>
+      <ul>
+        <li>CREATE VIEW name AS ...</li>
+        <li>CREATE OR REPLACE VIEW</li>
+        <li>DROP VIEW name</li>
+        <li>Views = saved queries</li>
+        <li>Updatable: single table only</li>
+        <li>COALESCE for NULL safety</li>
+      </ul>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Joins</h3>
+      <ul>
+        <li>INNER → matching rows only</li>
+        <li>LEFT → all left + match</li>
+        <li>RIGHT → all right + match</li>
+        <li>FULL OUTER → all rows</li>
+        <li>CROSS → cartesian product</li>
+        <li>SELF → table joins itself</li>
+      </ul>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Anti-JOIN Pattern</h3>
+      <ul>
+        <li>LEFT JOIN + WHERE b.id IS NULL</li>
+        <li>Finds unmatched rows</li>
+        <li>"Customers with no orders"</li>
+        <li>Alternative: NOT EXISTS</li>
+        <li>Alternative: NOT IN</li>
+      </ul>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Set Operations</h3>
+      <ul>
+        <li>UNION → deduplicated all</li>
+        <li>UNION ALL → keep duplicates</li>
+        <li>INTERSECT → in both</li>
+        <li>EXCEPT/MINUS → in A not B</li>
+        <li>Same columns &amp; types required</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<footer>SQL Mastery Study Notes — All concepts from beginner to advanced · Built for learning ✦</footer>
+
+</body>
+</html>

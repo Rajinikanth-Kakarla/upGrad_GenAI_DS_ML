@@ -1,0 +1,4 @@
+SalesRepID,RepName,Region,Manager,HireDate,TargetMonthly
+SR01,Amit Kumar,North,Rajesh Bose,2019-06-01,15000
+SR02,Neha Joshi,South,Rajesh Bose,2020-03-15,12000
+SR03,Ravi Tiwari,East,Sunita Rao,2021-09-01,10000

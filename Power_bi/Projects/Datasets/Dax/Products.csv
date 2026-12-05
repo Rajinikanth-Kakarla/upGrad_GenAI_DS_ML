@@ -1,0 +1,6 @@
+ProductID,ProductName,Category,SubCategory,UnitCost,UnitPrice,Color
+P001,Office Chair,Furniture,Seating,300,500,Black
+P002,Standing Desk,Furniture,Desks,800,1200,White
+P003,Webcam HD,Electronics,Accessories,150,300,Black
+P004,Mouse Pad XL,Electronics,Accessories,60,150,Gray
+P005,Monitor 27in,Electronics,Displays,1500,2500,Silver

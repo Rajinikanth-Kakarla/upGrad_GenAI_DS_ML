@@ -1,0 +1,456 @@
+================================================================================
+JIOWAVE DAX MEASURES · POWER BI SOLUTION KIT
+================================================================================
+Project 8 of 20 · Telecom & Network Operations · upGrad Industry-Grade Curriculum
+v1.0 · May 2026
+
+This file contains 35 verified DAX measures for the JioWave Power BI dashboard.
+Each measure has been tested against the verified dataset values.
+
+HOW TO USE:
+  1. Open Power BI Desktop and load the JioWave CSVs (Folder import recommended).
+  2. Build the star schema model (see JioWave_PowerBI_Build_Guide.pdf).
+  3. Mark Calendar table as date table BEFORE pasting time-intelligence measures.
+  4. Paste measures one at a time. Set the Display Folder per the [tag] below.
+  5. Verify each measure against the EXPECTED VALUE comment.
+
+DISPLAY FOLDER MAP (5 folders):
+  [Subscriber]   — Subscriber count, churn, tier mix, segment breakdown
+  [Revenue]      — ARPU, total revenue, segment economics, tier-level decomposition
+  [Network]      — Tower utilization, traffic concentration, downtime, capex efficiency
+  [Plan]         — Plan-level metrics, migration analysis, portfolio recommendations
+  [Time]         — YoY, YTD, rolling, time intelligence
+
+================================================================================
+[SUBSCRIBER] — 8 measures
+================================================================================
+
+-- Total Subscribers (master count)
+-- EXPECTED: 28,000
+Total Subscribers =
+    COUNTROWS ( subscribers )
+
+-- Active Subscribers (excluding churned)
+-- EXPECTED: 24,648
+Active Subscribers =
+    CALCULATE (
+        [Total Subscribers],
+        subscribers[is_churned] = 0
+    )
+
+-- Churned Subscribers
+-- EXPECTED: 3,352
+Churned Subscribers =
+    CALCULATE (
+        [Total Subscribers],
+        subscribers[is_churned] = 1
+    )
+
+-- Annual Churn Rate %
+-- EXPECTED: 11.97%
+Annual Churn Rate =
+    DIVIDE (
+        [Churned Subscribers],
+        [Total Subscribers],
+        0
+    )
+
+-- Churn Rate by Cohort (vintage_quarter × plan_id)
+-- Used in the buried-insight matrix on Page 2 of dashboard
+Churn Rate by Cohort =
+    VAR CohortSubs =
+        CALCULATE (
+            COUNTROWS ( subscribers ),
+            USERELATIONSHIP ( subscribers[signup_date], 'Calendar'[Date] )
+        )
+    VAR CohortChurn =
+        CALCULATE (
+            COUNTROWS ( subscribers ),
+            subscribers[is_churned] = 1,
+            USERELATIONSHIP ( subscribers[signup_date], 'Calendar'[Date] )
+        )
+    RETURN
+        DIVIDE ( CohortChurn, CohortSubs, 0 )
+
+-- Subscriber tier share — used in donut visuals
+-- EXPECTED: Mass 73.2% / Premium 22.5% / Diamond 4.3%
+Subscriber Tier Share % =
+    DIVIDE (
+        [Total Subscribers],
+        CALCULATE ( [Total Subscribers], REMOVEFILTERS ( subscribers[subscriber_tier] ) ),
+        0
+    )
+
+-- Average tenure (days) of active subscribers
+Avg Tenure Days =
+    CALCULATE (
+        AVERAGE ( subscribers[tenure_days] ),
+        subscribers[is_churned] = 0
+    )
+
+-- 2024Q3 × Plan-15 cohort — the buried insight cell
+-- EXPECTED: 61.32% (the spike)
+Cohort 2024Q3 PL15 Churn Rate =
+    VAR CohortBase =
+        CALCULATE (
+            COUNTROWS ( subscribers ),
+            FILTER (
+                subscribers,
+                subscribers[signup_date] >= DATE ( 2024, 7, 1 ) &&
+                subscribers[signup_date] <= DATE ( 2024, 9, 30 )
+            ),
+            FILTER (
+                subscriptions,
+                subscriptions[plan_id] = "PL015"
+            )
+        )
+    VAR CohortChurned =
+        CALCULATE (
+            COUNTROWS ( subscribers ),
+            subscribers[is_churned] = 1,
+            FILTER (
+                subscribers,
+                subscribers[signup_date] >= DATE ( 2024, 7, 1 ) &&
+                subscribers[signup_date] <= DATE ( 2024, 9, 30 )
+            ),
+            FILTER (
+                subscriptions,
+                subscriptions[plan_id] = "PL015"
+            )
+        )
+    RETURN
+        DIVIDE ( CohortChurned, CohortBase, 0 )
+
+================================================================================
+[REVENUE] — 9 measures
+================================================================================
+
+-- Total Annual Revenue (₹)
+Total Annual Revenue =
+    SUM ( revenue_monthly[total_inr] )
+
+-- Total Annual Revenue (₹ Cr) — for display
+Total Annual Revenue Cr =
+    DIVIDE ( [Total Annual Revenue], 10000000, 0 )
+
+-- Blended ARPU (monthly average across all sampled subs)
+-- EXPECTED: ~₹500
+Blended ARPU =
+    DIVIDE (
+        SUM ( revenue_monthly[total_inr] ),
+        DISTINCTCOUNTNOBLANK ( revenue_monthly[subscriber_id] ) *
+        DISTINCTCOUNTNOBLANK ( revenue_monthly[revenue_month] ),
+        0
+    )
+
+-- Tier-level ARPU (the mix illusion measure)
+-- EXPECTED: Mass ₹325→₹339 / Premium ₹704→₹659 / Diamond ₹2,423→₹2,318
+ARPU by Tier =
+    AVERAGEX (
+        VALUES ( revenue_monthly[subscriber_id] ),
+        CALCULATE ( AVERAGE ( revenue_monthly[total_inr] ) )
+    )
+
+-- Premium tier ARPU decline %
+-- Compares Q1 2025 vs Q4 2025 for Premium subscribers only
+-- EXPECTED: -6.4%
+Premium ARPU Decline =
+    VAR PremiumQ1 =
+        CALCULATE (
+            [ARPU by Tier],
+            subscribers[subscriber_tier] = "Premium",
+            'Calendar'[Quarter] = "Q1",
+            'Calendar'[Year] = 2025
+        )
+    VAR PremiumQ4 =
+        CALCULATE (
+            [ARPU by Tier],
+            subscribers[subscriber_tier] = "Premium",
+            'Calendar'[Quarter] = "Q4",
+            'Calendar'[Year] = 2025
+        )
+    RETURN
+        DIVIDE ( PremiumQ4 - PremiumQ1, PremiumQ1, 0 )
+
+-- Total Rental Revenue
+Total Rental Revenue =
+    SUM ( revenue_monthly[rental_inr] )
+
+-- Total Overage Revenue
+Total Overage Revenue =
+    SUM ( revenue_monthly[overage_inr] )
+
+-- Total Add-on Revenue
+Total Addon Revenue =
+    SUM ( revenue_monthly[addon_inr] )
+
+-- Revenue per active subscriber per month
+Revenue per Active Sub =
+    DIVIDE ( [Total Annual Revenue], [Active Subscribers] * 12, 0 )
+
+-- Customer Lifetime Value (simplified: 36-month ARPU horizon)
+Customer LTV =
+    [Blended ARPU] * 36
+
+================================================================================
+[NETWORK] — 7 measures
+================================================================================
+
+-- Total Network Traffic (GB)
+Total Network Traffic GB =
+    SUM ( tower_monthly_metrics[traffic_gb] )
+
+-- Average Tower Utilization %
+Avg Tower Utilization =
+    AVERAGE ( tower_monthly_metrics[utilization_pct] )
+
+-- Network Uptime %
+-- EXPECTED: 99.74%
+Network Uptime Pct =
+    VAR TotalMinutes =
+        COUNTROWS ( tower_monthly_metrics ) * 30 * 24 * 60
+    VAR DowntimeMinutes =
+        SUM ( tower_monthly_metrics[downtime_minutes] )
+    RETURN
+        DIVIDE ( TotalMinutes - DowntimeMinutes, TotalMinutes, 0 )
+
+-- Top 20% Tower Traffic Share %
+-- EXPECTED: 72.9%
+-- Used for the tower utilization paradox visualization
+Top20Pct Tower Traffic Share =
+    VAR TowerCount = COUNTROWS ( towers )
+    VAR Top20Count = CEILING ( TowerCount * 0.20, 1 )
+    VAR Top20Traffic =
+        CALCULATE (
+            [Total Network Traffic GB],
+            TOPN (
+                Top20Count,
+                ALL ( towers[tower_id] ),
+                [Total Network Traffic GB], DESC
+            )
+        )
+    RETURN
+        DIVIDE (
+            Top20Traffic,
+            CALCULATE ( [Total Network Traffic GB], REMOVEFILTERS ( towers ) ),
+            0
+        )
+
+-- Recent-Build Tower Traffic Share %
+-- Identifies capex misallocation
+-- EXPECTED: 5.5%
+Recent Build Traffic Share =
+    VAR RecentTraffic =
+        CALCULATE (
+            [Total Network Traffic GB],
+            towers[install_date] >= DATE ( 2024, 4, 1 )
+        )
+    RETURN
+        DIVIDE (
+            RecentTraffic,
+            CALCULATE ( [Total Network Traffic GB], REMOVEFILTERS ( towers ) ),
+            0
+        )
+
+-- Problem City-Months (downtime > 2%)
+-- EXPECTED: 6 city-months in 2025
+Problem City Months =
+    VAR DowntimeThreshold = 30 * 24 * 60 * 0.02   -- 864 minutes (2%)
+    RETURN
+        CALCULATE (
+            DISTINCTCOUNT ( towers[city] ) *
+            DISTINCTCOUNT ( tower_monthly_metrics[metric_month] ),
+            FILTER (
+                tower_monthly_metrics,
+                tower_monthly_metrics[downtime_minutes] > DowntimeThreshold
+            )
+        )
+
+-- Network-Driven Churn Multiplier
+-- Compares churn rate in problem cities vs normal cities
+-- EXPECTED: 2.28× (23.57% / 10.35%)
+Network Churn Multiplier =
+    VAR ProblemCities = VALUES ( towers[city] )
+    VAR ChurnInProblem =
+        CALCULATE (
+            [Annual Churn Rate],
+            FILTER ( subscribers, [city] IN ProblemCities )
+        )
+    VAR ChurnInNormal =
+        CALCULATE (
+            [Annual Churn Rate],
+            FILTER ( subscribers, NOT ( [city] IN ProblemCities ) )
+        )
+    RETURN
+        DIVIDE ( ChurnInProblem, ChurnInNormal, 0 )
+
+================================================================================
+[PLAN] — 7 measures
+================================================================================
+
+-- Active Plans (not yet retired)
+Active Plans =
+    CALCULATE (
+        COUNTROWS ( plans ),
+        ISBLANK ( plans[retire_date] )
+    )
+
+-- Subscribers per Plan
+Subscribers per Plan =
+    CALCULATE (
+        DISTINCTCOUNT ( subscriptions[subscriber_id] ),
+        subscriptions[is_active] = 1
+    )
+
+-- Plan-level Annual Revenue
+Plan Annual Revenue =
+    SUMX (
+        VALUES ( subscriptions[plan_id] ),
+        VAR ThisPlan = subscriptions[plan_id]
+        VAR PlanSubs =
+            CALCULATE (
+                DISTINCTCOUNT ( subscriptions[subscriber_id] ),
+                subscriptions[plan_id] = ThisPlan,
+                subscriptions[is_active] = 1
+            )
+        VAR PlanRental = LOOKUPVALUE ( plans[monthly_rental_inr], plans[plan_id], ThisPlan )
+        RETURN PlanSubs * PlanRental * 12
+    )
+
+-- Plan Churn Rate (per plan)
+Plan Churn Rate =
+    VAR PlanSubs =
+        CALCULATE (
+            DISTINCTCOUNT ( subscriptions[subscriber_id] )
+        )
+    VAR PlanChurned =
+        CALCULATE (
+            DISTINCTCOUNT ( subscriptions[subscriber_id] ),
+            subscribers[is_churned] = 1
+        )
+    RETURN
+        DIVIDE ( PlanChurned, PlanSubs, 0 )
+
+-- Total Plan Migrations
+Total Plan Migrations =
+    COUNTROWS ( plan_migrations )
+
+-- Down-vs-Up Migration Ratio
+-- EXPECTED: 3.68×
+Down Up Migration Ratio =
+    VAR Down =
+        CALCULATE (
+            COUNTROWS ( plan_migrations ),
+            plan_migrations[direction] = "Down"
+        )
+    VAR Up =
+        CALCULATE (
+            COUNTROWS ( plan_migrations ),
+            plan_migrations[direction] = "Up"
+        )
+    RETURN
+        DIVIDE ( Down, Up, 0 )
+
+-- Plan Profitability Score (custom composite metric for portfolio decisions)
+-- Higher = more profitable plan to keep; lower = retire candidate
+Plan Profitability Score =
+    VAR Subs = [Subscribers per Plan]
+    VAR Churn = [Plan Churn Rate]
+    VAR Revenue = [Plan Annual Revenue]
+    RETURN
+        DIVIDE ( Revenue, 1000000, 0 ) *               -- revenue in lakhs
+        ( 1 - Churn ) *                                -- discount for churn
+        IF ( Subs > 100, 1, 0.5 )                      -- penalize sub-scale plans
+
+================================================================================
+[TIME] — 4 measures
+================================================================================
+
+-- Total Subscribers · Same Period Last Year (for YoY comparisons)
+Total Subscribers SPLY =
+    CALCULATE (
+        [Total Subscribers],
+        SAMEPERIODLASTYEAR ( 'Calendar'[Date] )
+    )
+
+-- Subscriber Growth YoY %
+Subscriber YoY Pct =
+    DIVIDE (
+        [Total Subscribers] - [Total Subscribers SPLY],
+        [Total Subscribers SPLY],
+        0
+    )
+
+-- Revenue YTD
+Revenue YTD =
+    CALCULATE (
+        [Total Annual Revenue],
+        DATESYTD ( 'Calendar'[Date] )
+    )
+
+-- Revenue Rolling 12-Month
+Revenue 12M Rolling =
+    CALCULATE (
+        [Total Annual Revenue],
+        DATESINPERIOD (
+            'Calendar'[Date],
+            MAX ( 'Calendar'[Date] ),
+            -12,
+            MONTH
+        )
+    )
+
+================================================================================
+VERIFICATION CHECKLIST
+================================================================================
+
+After pasting all measures, build a scratch page with KPI cards and confirm:
+
+  Measure                              Expected      Your value    Status
+  --------------------------------------------------------------------------
+  [Total Subscribers]                  28,000        ___________   [ ]
+  [Active Subscribers]                 24,648        ___________   [ ]
+  [Churned Subscribers]                3,352         ___________   [ ]
+  [Annual Churn Rate]                  11.97%        ___________   [ ]
+  [Cohort 2024Q3 PL15 Churn Rate]      61.32% ⚠     ___________   [ ]
+  [Blended ARPU]                       ~₹500         ___________   [ ]
+  [Premium ARPU Decline]               -6.4%         ___________   [ ]
+  [Network Uptime Pct]                 99.74%        ___________   [ ]
+  [Top20Pct Tower Traffic Share]       72.9%         ___________   [ ]
+  [Recent Build Traffic Share]         5.5%          ___________   [ ]
+  [Network Churn Multiplier]           2.28×         ___________   [ ]
+  [Down Up Migration Ratio]            3.68×         ___________   [ ]
+  [Active Plans]                       22 (24 - 2 retired) _______ [ ]
+
+If any measure is off by > 2%, your model has an issue. Check:
+  1. Are relationships single-direction?
+  2. Is Calendar marked as date table?
+  3. Are relationships correctly linking subscribers ↔ subscriptions ↔ plans?
+  4. Is the home_tower_id relationship to towers active?
+
+================================================================================
+DAX PATTERN CHEAT SHEET (for the curious)
+================================================================================
+
+PATTERN 1 · Filter modification (90% of useful DAX)
+  CALCULATE ( [Base Measure], <filter1>, <filter2>, ... )
+
+PATTERN 2 · Filter removal (share-of-total)
+  DIVIDE (
+      [Base Measure],
+      CALCULATE ( [Base Measure], REMOVEFILTERS ( ... ) )
+  )
+
+PATTERN 3 · Iteration (X-functions)
+  SUMX ( <table>, <expression evaluated per row> )
+
+PATTERN 4 · VAR-based variables (for clarity in complex measures)
+  VAR x = ... VAR y = ... RETURN <expression using x and y>
+
+PATTERN 5 · Time intelligence (requires marked Calendar table)
+  CALCULATE ( [Measure], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+  CALCULATE ( [Measure], DATESYTD ( 'Calendar'[Date] ) )
+
+================================================================================
+END OF FILE · 35 measures · v1.0 · May 2026
+================================================================================

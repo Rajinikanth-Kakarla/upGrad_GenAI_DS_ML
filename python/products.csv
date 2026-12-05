@@ -1,0 +1,6 @@
+product id,product name,product category,price,discount %,discounted price
+101,Laptop,Electronics,50000,10,45000
+102,Headphones,Audio,5000,20,4000
+103,Smartphone,Electronics,30000,15,25500
+104,Backpack,Accessories,2000,10,1800
+105,Keyboard,Electronics,3000,25,2250

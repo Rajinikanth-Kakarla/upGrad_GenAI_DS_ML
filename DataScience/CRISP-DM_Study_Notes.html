@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRISP-DM Study Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface2: #f2efe8;
+    --ink: #1e1c18;
+    --ink2: #4a4840;
+    --ink3: #7a7870;
+    --accent: #b5470a;
+    --accent2: #d4620d;
+    --blue: #1b4f8a;
+    --blue-light: #e8f0fa;
+    --green: #1a5e35;
+    --green-light: #e8f5ee;
+    --amber: #7a4d00;
+    --amber-light: #fdf4e1;
+    --teal: #0f5e56;
+    --teal-light: #e4f5f3;
+    --purple: #4a2a80;
+    --purple-light: #f0ebfa;
+    --coral: #8b2020;
+    --coral-light: #faeaea;
+    --border: #e2ded4;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .wrapper {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 52px 32px 44px;
+    background: var(--ink);
+    border-radius: 16px;
+    margin-bottom: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 12px);
+  }
+  .hero-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.25;
+    margin-bottom: 16px;
+  }
+  .hero p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* ── Section headers ── */
+  h2 {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 48px 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--border);
+  }
+  h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 22px 0 8px;
+  }
+  h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 16px 0 6px;
+  }
+  p { margin-bottom: 12px; color: var(--ink2); }
+
+  /* ── Intro box ── */
+  .intro-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin: 0 0 36px;
+  }
+  .intro-box p { margin-bottom: 0; }
+
+  /* ── Phase cards ── */
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .phase-num {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .phase-title { font-family: 'Lora', serif; font-size: 19px; font-weight: 600; }
+  .phase-tag {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .phase-body { padding: 24px 28px; }
+  .phase-body > p:last-child { margin-bottom: 0; }
+
+  /* Phase color schemes */
+  .phase-1 .phase-header { background: var(--blue-light); }
+  .phase-1 .phase-num { background: var(--blue); color: #fff; }
+  .phase-1 .phase-tag { background: var(--blue-light); color: var(--blue); border: 1px solid #b3c8e8; }
+
+  .phase-2 .phase-header { background: var(--teal-light); }
+  .phase-2 .phase-num { background: var(--teal); color: #fff; }
+  .phase-2 .phase-tag { background: var(--teal-light); color: var(--teal); border: 1px solid #a8d8d4; }
+
+  .phase-3 .phase-header { background: var(--amber-light); }
+  .phase-3 .phase-num { background: var(--amber); color: #fff; }
+  .phase-3 .phase-tag { background: var(--amber-light); color: var(--amber); border: 1px solid #e2c880; }
+
+  .phase-4 .phase-header { background: var(--purple-light); }
+  .phase-4 .phase-num { background: var(--purple); color: #fff; }
+  .phase-4 .phase-tag { background: var(--purple-light); color: var(--purple); border: 1px solid #c0a8e8; }
+
+  .phase-5 .phase-header { background: var(--green-light); }
+  .phase-5 .phase-num { background: var(--green); color: #fff; }
+  .phase-5 .phase-tag { background: var(--green-light); color: var(--green); border: 1px solid #9fd4b8; }
+
+  .phase-6 .phase-header { background: var(--coral-light); }
+  .phase-6 .phase-num { background: var(--coral); color: #fff; }
+  .phase-6 .phase-tag { background: var(--coral-light); color: var(--coral); border: 1px solid #e0b0b0; }
+
+  /* ── Sub-sections inside cards ── */
+  .sub-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  @media (max-width: 600px) { .sub-grid { grid-template-columns: 1fr; } }
+
+  .sub-block {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .sub-block h4 { margin-top: 0; }
+  .sub-block ul { padding-left: 18px; }
+  .sub-block ul li { margin-bottom: 4px; font-size: 13.5px; color: var(--ink2); }
+
+  /* ── Logic arrow ── */
+  .logic-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 13.5px;
+    color: var(--ink2);
+  }
+  .logic-box strong { color: var(--ink); }
+
+  /* ── Example box ── */
+  .example-box {
+    border-left: 3px solid var(--accent);
+    background: #fdf8f4;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 13.5px;
+    color: var(--ink2);
+  }
+  .example-box strong { color: var(--accent); }
+
+  /* ── Flow diagram ── */
+  .flow-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 24px;
+    margin: 0 0 36px;
+    overflow-x: auto;
+  }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .flow-node {
+    padding: 9px 18px;
+    border-radius: 22px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .flow-arrow {
+    font-size: 18px;
+    color: var(--ink3);
+    flex-shrink: 0;
+  }
+  .flow-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink3);
+    margin-top: 16px;
+    font-style: italic;
+  }
+
+  /* ── Translation section ── */
+  .translation-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .trans-header {
+    background: var(--ink);
+    color: #fff;
+    padding: 18px 24px;
+    font-family: 'Lora', serif;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .trans-body { padding: 24px 28px; }
+
+  .step-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 18px;
+    align-items: flex-start;
+  }
+  .step-badge {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-content { flex: 1; }
+  .step-content h3 { margin-top: 0; margin-bottom: 4px; }
+  .step-content p { margin-bottom: 0; font-size: 13.5px; }
+
+  /* ── Case study ── */
+  .case-study {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .case-banner {
+    background: linear-gradient(135deg, #1b4f8a 0%, #0f3d70 100%);
+    color: #fff;
+    padding: 24px 28px;
+  }
+  .case-banner .label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: rgba(255,255,255,0.6);
+    margin-bottom: 6px;
+  }
+  .case-banner h2 {
+    font-family: 'Lora', serif; font-size: 20px;
+    color: #fff; border: none; padding: 0; margin: 0;
+  }
+  .case-body { padding: 24px 28px; }
+
+  .case-phase-row {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 12px 20px;
+    margin-bottom: 16px;
+    align-items: start;
+  }
+  .case-phase-label {
+    font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .case-phase-text { font-size: 13.5px; color: var(--ink2); padding-top: 4px; }
+
+  /* ── Q bank ── */
+  .q-bank {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+  .q-item {
+    display: flex; gap: 10px;
+    margin-bottom: 8px;
+    font-size: 13.5px; color: var(--ink2);
+    align-items: flex-start;
+  }
+  .q-bullet {
+    width: 20px; height: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--ink3);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── Takeaways ── */
+  .takeaways {
+    background: var(--ink);
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-top: 48px;
+    color: #fff;
+  }
+  .takeaways h2 {
+    font-family: 'Lora', serif;
+    color: #fff;
+    border-bottom-color: rgba(255,255,255,0.15);
+    margin-top: 0;
+  }
+  .tk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 20px;
+  }
+  @media (max-width: 560px) { .tk-grid { grid-template-columns: 1fr; } }
+  .tk-item {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.6;
+  }
+  .tk-item strong { color: #fff; display: block; margin-bottom: 4px; }
+
+  /* ── Misc ── */
+  .divider { height: 1px; background: var(--border); margin: 36px 0; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .tag {
+    font-size: 12px; font-weight: 500;
+    padding: 4px 12px; border-radius: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--ink2);
+  }
+  .connector-note {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 13px;
+    color: var(--ink3);
+    font-style: italic;
+  }
+  .connector-note strong { color: var(--ink); font-style: normal; }
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 16px 0; font-size: 13.5px;
+  }
+  th {
+    background: var(--surface2);
+    text-align: left; padding: 10px 14px;
+    font-weight: 600; border: 1px solid var(--border);
+    color: var(--ink);
+  }
+  td {
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    color: var(--ink2);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--surface2); }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Data Mining Methodology · Study Notes</div>
+  <h1>CRISP-DM: Logical Flow,<br>Phases &amp; Thinking</h1>
+  <p>Comprehensive revision notes covering all six phases, logical connections, and translating business objectives into data requirements.</p>
+</div>
+
+<!-- INTRODUCTION -->
+<h2>What is CRISP-DM?</h2>
+<div class="intro-box">
+  <p><strong>CRISP-DM</strong> stands for <em>Cross-Industry Standard Process for Data Mining</em>. It is an internationally recognized, structured methodology that guides data science and data mining projects from start to finish. It was developed in the late 1990s by a consortium of companies (including IBM, SPSS, and NCR) and remains the most widely used process model in the field.</p>
+</div>
+
+<div class="sub-grid">
+  <div class="sub-block">
+    <h4>Why it is used</h4>
+    <ul>
+      <li>Provides a repeatable, structured roadmap</li>
+      <li>Bridges the gap between business goals and technical solutions</li>
+      <li>Reduces project failure by enforcing logical planning</li>
+      <li>Applicable across industries and domains</li>
+      <li>Supports iteration — phases can cycle back as needed</li>
+    </ul>
+  </div>
+  <div class="sub-block">
+    <h4>Key characteristics</h4>
+    <ul>
+      <li>Non-proprietary and vendor-neutral</li>
+      <li>Iterative, not strictly linear</li>
+      <li>Business-oriented at its core</li>
+      <li>Consists of 6 hierarchical phases</li>
+      <li>Each phase produces specific outputs (deliverables)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- FLOW OVERVIEW -->
+<h2>Logical Flow at a Glance</h2>
+<div class="flow-wrap">
+  <div class="flow-row">
+    <span class="flow-node" style="background:#e8f0fa;color:#1b4f8a;border:1px solid #b3c8e8;">1. Business Understanding</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-node" style="background:#e4f5f3;color:#0f5e56;border:1px solid #a8d8d4;">2. Data Understanding</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-node" style="background:#fdf4e1;color:#7a4d00;border:1px solid #e2c880;">3. Data Preparation</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-node" style="background:#f0ebfa;color:#4a2a80;border:1px solid #c0a8e8;">4. Modeling</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-node" style="background:#e8f5ee;color:#1a5e35;border:1px solid #9fd4b8;">5. Evaluation</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-node" style="background:#faeaea;color:#8b2020;border:1px solid #e0b0b0;">6. Deployment</span>
+  </div>
+  <p class="flow-note">The process is iterative — findings in any phase may require returning to an earlier phase. The arrow between Evaluation and Business Understanding is particularly important.</p>
+</div>
+
+<!-- THE SIX PHASES -->
+<h2>The Six Phases in Detail</h2>
+
+<!-- PHASE 1 -->
+<div class="phase-card phase-1">
+  <div class="phase-header">
+    <div class="phase-num">1</div>
+    <div class="phase-title">Business Understanding</div>
+    <span class="phase-tag">Foundation</span>
+  </div>
+  <div class="phase-body">
+    <h3>Purpose</h3>
+    <p>To understand what the organization actually needs to achieve. This is the most critical phase — a misunderstood business goal leads to a technically correct but practically useless model.</p>
+
+    <div class="sub-grid">
+      <div class="sub-block">
+        <h4>Key activities</h4>
+        <ul>
+          <li>Identify business objectives and constraints</li>
+          <li>Define success criteria (what does "good" look like?)</li>
+          <li>Assess the situation (resources, risks, costs)</li>
+          <li>Convert business objectives into data mining goals</li>
+          <li>Produce a project plan</li>
+        </ul>
+      </div>
+      <div class="sub-block">
+        <h4>Logical thinking applied</h4>
+        <ul>
+          <li>Break vague goals into measurable questions</li>
+          <li>Challenge assumptions ("Why do we think churn is a problem?")</li>
+          <li>Define what data would answer the business question</li>
+          <li>Clarify what outcome would constitute success</li>
+          <li>Identify stakeholders and their competing priorities</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <strong>Example:</strong> A telecom company says <em>"We are losing customers."</em> Logical thinking transforms this into: <em>"Which customers are likely to cancel their subscription in the next 30 days, and what factors are driving that decision?"</em> This is now a measurable, actionable data mining goal (churn prediction).
+    </div>
+
+    <div class="connector-note">
+      <strong>Leads to Phase 2 because:</strong> Once we know what question to answer, we must find out what data we have available to answer it.
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 2 -->
+<div class="phase-card phase-2">
+  <div class="phase-header">
+    <div class="phase-num">2</div>
+    <div class="phase-title">Data Understanding</div>
+    <span class="phase-tag">Exploration</span>
+  </div>
+  <div class="phase-body">
+    <h3>Purpose</h3>
+    <p>To collect initial data, become familiar with it, identify quality issues, and discover early insights. This phase ensures we understand what we have before we try to use it.</p>
+
+    <div class="sub-grid">
+      <div class="sub-block">
+        <h4>Key activities</h4>
+        <ul>
+          <li>Collect initial data from sources</li>
+          <li>Describe the data (size, format, attributes)</li>
+          <li>Explore data (statistics, distributions, correlations)</li>
+          <li>Verify data quality (missing values, outliers, errors)</li>
+          <li>Document data properties in a Data Description Report</li>
+        </ul>
+      </div>
+      <div class="sub-block">
+        <h4>Logical thinking applied</h4>
+        <ul>
+          <li>Map business questions to specific data attributes</li>
+          <li>Ask: does this data actually reflect the real-world process?</li>
+          <li>Spot sampling bias — is the data representative?</li>
+          <li>Assess whether existing data is sufficient or new collection is needed</li>
+          <li>Identify patterns that challenge or confirm initial assumptions</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <strong>Example (Churn case):</strong> We have 18 months of customer transaction logs, usage records, and support tickets. Logical exploration reveals: 30% of rows have missing contract renewal dates, usage data only goes back 6 months, and churned customers show a distinct pattern of reduced calls in the 60 days before cancellation.
+    </div>
+
+    <div class="connector-note">
+      <strong>Leads to Phase 3 because:</strong> Raw data is rarely usable. Quality issues, missing values, and wrong formats must be resolved before any model can be built.
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 3 -->
+<div class="phase-card phase-3">
+  <div class="phase-header">
+    <div class="phase-num">3</div>
+    <div class="phase-title">Data Preparation</div>
+    <span class="phase-tag">Engineering</span>
+  </div>
+  <div class="phase-body">
+    <h3>Purpose</h3>
+    <p>To construct the final dataset that will feed into the modeling phase. This is typically the most time-consuming phase in practice (often 60–80% of total project effort).</p>
+
+    <div class="sub-grid">
+      <div class="sub-block">
+        <h4>Key activities</h4>
+        <ul>
+          <li>Select relevant data (filter columns and rows)</li>
+          <li>Clean data (handle missing values, remove duplicates)</li>
+          <li>Construct new features (feature engineering)</li>
+          <li>Integrate data from multiple sources</li>
+          <li>Format data for modeling (encode categories, normalize values)</li>
+        </ul>
+      </div>
+      <div class="sub-block">
+        <h4>Logical thinking applied</h4>
+        <ul>
+          <li>Decide <em>why</em> each variable should or should not be included</li>
+          <li>Choose appropriate imputation strategy (median vs mean vs mode)</li>
+          <li>Engineer features that encode domain knowledge (e.g., "days since last login")</li>
+          <li>Detect and handle data leakage (future data in historical records)</li>
+          <li>Ensure train/test splits are logically sound</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <strong>Example (Churn case):</strong> Create a new feature: <em>avg_calls_last_60_days</em>. Fill missing renewal dates using contract type logic. Encode categorical variables (region, plan type). Remove records with less than 90 days of history — not enough signal. This logical decision ensures the model trains on meaningful patterns, not noise.
+    </div>
+
+    <div class="connector-note">
+      <strong>Leads to Phase 4 because:</strong> Only after data is clean, correctly formatted, and enriched with relevant features can a modeling algorithm be reliably applied.
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 4 -->
+<div class="phase-card phase-4">
+  <div class="phase-header">
+    <div class="phase-num">4</div>
+    <div class="phase-title">Modeling</div>
+    <span class="phase-tag">Analysis</span>
+  </div>
+  <div class="phase-body">
+    <h3>Purpose</h3>
+    <p>To select and apply appropriate modeling techniques, calibrate their parameters, and produce models that can answer the data mining goal defined in Phase 1.</p>
+
+    <div class="sub-grid">
+      <div class="sub-block">
+        <h4>Key activities</h4>
+        <ul>
+          <li>Select modeling techniques (logistic regression, decision tree, etc.)</li>
+          <li>Design the test/validation strategy</li>
+          <li>Build and train models</li>
+          <li>Tune hyperparameters</li>
+          <li>Assess model outputs (fit, accuracy, interpretability)</li>
+        </ul>
+      </div>
+      <div class="sub-block">
+        <h4>Logical thinking applied</h4>
+        <ul>
+          <li>Match model type to problem type (classification vs regression vs clustering)</li>
+          <li>Consider trade-offs: accuracy vs interpretability vs speed</li>
+          <li>Validate assumptions of each algorithm (e.g., linearity, independence)</li>
+          <li>Recognize overfitting as a logical failure — the model memorizes, not generalizes</li>
+          <li>Use cross-validation to get statistically sound performance estimates</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <strong>Example (Churn case):</strong> A Random Forest classifier is chosen — it handles mixed data types and provides feature importance scores. Key finding: <em>avg_calls_last_60_days</em>, <em>contract_type</em>, and <em>num_support_tickets</em> are the top three predictors. The model achieves 88% accuracy and 0.85 AUC on the validation set.
+    </div>
+
+    <div class="connector-note">
+      <strong>Leads to Phase 5 because:</strong> A model's technical accuracy alone does not confirm it is fit for business use. It must be evaluated against the original business goals.
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 5 -->
+<div class="phase-card phase-5">
+  <div class="phase-header">
+    <div class="phase-num">5</div>
+    <div class="phase-title">Evaluation</div>
+    <span class="phase-tag">Validation</span>
+  </div>
+  <div class="phase-body">
+    <h3>Purpose</h3>
+    <p>To thoroughly evaluate the model — not just its statistical performance, but whether it genuinely solves the business problem. This phase also checks whether any important aspect of the problem has been overlooked.</p>
+
+    <div class="sub-grid">
+      <div class="sub-block">
+        <h4>Key activities</h4>
+        <ul>
+          <li>Evaluate results against business success criteria</li>
+          <li>Review the entire process for errors or gaps</li>
+          <li>Determine next steps (deploy, iterate, or abandon)</li>
+          <li>Identify any remaining business questions</li>
+          <li>Produce a Final Report with conclusions</li>
+        </ul>
+      </div>
+      <div class="sub-block">
+        <h4>Logical thinking applied</h4>
+        <ul>
+          <li>Ask: does a technically good model actually serve the business?</li>
+          <li>Check for fairness issues — is the model biased against a group?</li>
+          <li>Assess whether the model's predictions are actionable</li>
+          <li>Evaluate the cost of false positives vs false negatives in context</li>
+          <li>Loop back to Phase 1 if results reveal a misunderstood problem</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <strong>Example (Churn case):</strong> The model predicts churn well, but evaluation reveals: predicting churn in customers who have already mentally decided to leave is too late. Business teams recommend refining the goal to identify <em>at-risk customers 90 days before likely cancellation</em>. This triggers a return to Phase 1 — the business objective is refined.
+    </div>
+
+    <div class="connector-note">
+      <strong>Leads to Phase 6 because:</strong> Once a model is confirmed as both technically sound and aligned with business goals, it can be packaged for real-world use.
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 6 -->
+<div class="phase-card phase-6">
+  <div class="phase-header">
+    <div class="phase-num">6</div>
+    <div class="phase-title">Deployment</div>
+    <span class="phase-tag">Delivery</span>
+  </div>
+  <div class="phase-body">
+    <h3>Purpose</h3>
+    <p>To make the model's insights and predictions available to end users or systems so that the business actually benefits from the work done. Deployment can range from a simple report to a fully automated, real-time prediction pipeline.</p>
+
+    <div class="sub-grid">
+      <div class="sub-block">
+        <h4>Key activities</h4>
+        <ul>
+          <li>Plan the deployment strategy (report, API, dashboard, pipeline)</li>
+          <li>Monitor model performance over time</li>
+          <li>Create a maintenance and update plan</li>
+          <li>Produce a Final Project Report</li>
+          <li>Review lessons learned for future projects</li>
+        </ul>
+      </div>
+      <div class="sub-block">
+        <h4>Logical thinking applied</h4>
+        <ul>
+          <li>Determine who consumes the output and in what form</li>
+          <li>Plan for model drift — real-world patterns change over time</li>
+          <li>Design monitoring to detect when performance degrades</li>
+          <li>Ensure deployment matches the operational constraints (latency, scale)</li>
+          <li>Document the model so it can be reproduced and maintained</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <strong>Example (Churn case):</strong> The model is deployed as a weekly batch job. Every Monday, the CRM system receives a list of customers ranked by churn risk score. The retention team contacts top-50 at-risk customers with targeted offers. Performance is reviewed monthly; if AUC drops below 0.78, retraining is triggered automatically.
+    </div>
+  </div>
+</div>
+
+<!-- TRANSLATION SECTION -->
+<h2>Translating Business Objectives into Data Requirements</h2>
+<p>This is one of the most important analytical skills in data science. It requires converting vague, high-level business language into precise, measurable data questions.</p>
+
+<div class="translation-card">
+  <div class="trans-header">The 4-Step Translation Framework</div>
+  <div class="trans-body">
+    <div class="step-row">
+      <div class="step-badge">1</div>
+      <div class="step-content">
+        <h3>Break the vague goal into measurable objectives</h3>
+        <p>Ask: What exactly needs to happen? What would we measure to know if the objective is met? Replace adjectives ("increase", "improve", "reduce") with numbers and time frames.</p>
+        <div class="example-box" style="margin-top:10px">
+          <strong>Vague:</strong> "We want to grow sales."<br>
+          <strong>Measurable:</strong> "We want to increase quarterly revenue from existing customers by 15% within 6 months by identifying which customers are most likely to respond to an upsell offer."
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-badge">2</div>
+      <div class="step-content">
+        <h3>Identify required data</h3>
+        <p>Ask: What data would let us measure and predict the target variable? This includes identifying the target variable, potential predictor variables, required time ranges, and appropriate granularity.</p>
+        <div class="sub-block" style="margin-top:10px">
+          <h4>Checklist of questions to ask</h4>
+          <ul>
+            <li>What is the entity we are predicting about? (customer, product, region)</li>
+            <li>What is the outcome variable (target)? Is it available in data?</li>
+            <li>What time period is relevant? (historical data needed)</li>
+            <li>What transactional, behavioral, or demographic data do we have?</li>
+            <li>Are there external data sources that add signal?</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-badge">3</div>
+      <div class="step-content">
+        <h3>Formulate analytical questions</h3>
+        <p>Convert each business objective into one or more specific, answerable data questions. These should be testable using available data and should directly map to model outputs or analytical findings.</p>
+        <div class="q-bank">
+          <div class="q-item"><div class="q-bullet">Q</div><span>Which customers have a probability of purchasing an upsell product in the next 30 days greater than 40%?</span></div>
+          <div class="q-item"><div class="q-bullet">Q</div><span>What are the top 5 factors that distinguish high-value upsell customers from low-value ones?</span></div>
+          <div class="q-item"><div class="q-bullet">Q</div><span>What is the optimal time window for contacting a customer after their last purchase to maximize conversion?</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-badge">4</div>
+      <div class="step-content">
+        <h3>Map to data mining task type</h3>
+        <p>Each analytical question maps to a specific data mining task. Selecting the right task type is a logical step — it determines which algorithms are appropriate.</p>
+        <table>
+          <tr><th>Business Question</th><th>Data Mining Task</th><th>Example Algorithm</th></tr>
+          <tr><td>Will this customer churn?</td><td>Binary classification</td><td>Logistic Regression, Random Forest</td></tr>
+          <tr><td>How much will sales be next month?</td><td>Regression</td><td>Linear Regression, XGBoost</td></tr>
+          <tr><td>Which customers are similar?</td><td>Clustering</td><td>K-Means, DBSCAN</td></tr>
+          <tr><td>What products are bought together?</td><td>Association rules</td><td>Apriori, FP-Growth</td></tr>
+          <tr><td>Is this transaction fraudulent?</td><td>Anomaly detection</td><td>Isolation Forest, Autoencoder</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CASE STUDY -->
+<h2>Mini Case Study: Customer Churn Prediction</h2>
+
+<div class="case-study">
+  <div class="case-banner">
+    <div class="label">Real-world scenario</div>
+    <h2>TeleCo Ltd. — Reducing Customer Churn</h2>
+  </div>
+  <div class="case-body">
+
+    <div class="case-phase-row">
+      <span class="case-phase-label" style="background:#1b4f8a;">Phase 1<br>Business</span>
+      <div class="case-phase-text">
+        <strong>Situation:</strong> TeleCo loses ~1,200 customers per month. Each lost customer costs £180 in revenue. The CEO says: "Fix the churn problem."<br><br>
+        <strong>Logical translation:</strong> Identify customers at risk of canceling in the next 30 days so the retention team can intervene. Success = reduce monthly churn from 1,200 to under 800 customers within 3 months of deployment.
+      </div>
+    </div>
+
+    <div class="case-phase-row">
+      <span class="case-phase-label" style="background:#0f5e56;">Phase 2<br>Data</span>
+      <div class="case-phase-text">
+        <strong>Available data:</strong> 24 months of customer records including: usage (calls, data, SMS), plan details, billing history, support ticket logs, and a "cancelled" flag.<br><br>
+        <strong>Key finding:</strong> Customers who cancel show a 45% drop in data usage 60–90 days before cancellation. Strong signal found. 8% of records have no usage data — flagged for investigation.
+      </div>
+    </div>
+
+    <div class="case-phase-row">
+      <span class="case-phase-label" style="background:#7a4d00;">Phase 3<br>Preparation</span>
+      <div class="case-phase-text">
+        <strong>Features engineered:</strong> avg_data_usage_last_30d, avg_data_usage_last_90d, ratio_usage_change, days_since_last_call, num_support_tickets_last_60d, contract_months_remaining, has_auto_renewal.<br><br>
+        <strong>Cleaning decisions:</strong> Records with &lt;3 months history removed (insufficient signal). Missing usage values imputed with plan-type median. Binary target variable: <em>churned_within_30_days</em> (1 = yes, 0 = no).
+      </div>
+    </div>
+
+    <div class="case-phase-row">
+      <span class="case-phase-label" style="background:#4a2a80;">Phase 4<br>Modeling</span>
+      <div class="case-phase-text">
+        <strong>Model chosen:</strong> Gradient Boosted Decision Trees (XGBoost). Reason: handles class imbalance (churners are ~8% of data) and provides interpretable feature importances.<br><br>
+        <strong>Results:</strong> AUC = 0.91, Precision = 0.79, Recall = 0.82. Top predictors: ratio_usage_change (most important), contract_months_remaining, num_support_tickets_last_60d.
+      </div>
+    </div>
+
+    <div class="case-phase-row">
+      <span class="case-phase-label" style="background:#1a5e35;">Phase 5<br>Evaluation</span>
+      <div class="case-phase-text">
+        <strong>Business check:</strong> Of the top 200 customers flagged by the model, retention agents found 74% were genuinely at-risk when they called. Cost of false-positive contact: £5 per call. Benefit of retention: £180. <em>Even if 26% are false alarms, the model is highly cost-effective.</em><br><br>
+        <strong>Decision:</strong> Proceed to deployment. Recommend retraining every 6 months.
+      </div>
+    </div>
+
+    <div class="case-phase-row">
+      <span class="case-phase-label" style="background:#8b2020;">Phase 6<br>Deployment</span>
+      <div class="case-phase-text">
+        <strong>Implementation:</strong> Model runs every Sunday night. Monday morning, CRM highlights the top 300 at-risk customers. Each agent receives a "Churn Risk Card" showing key reasons and suggested offer (discount, free upgrade, or callback).<br><br>
+        <strong>Outcome after 3 months:</strong> Monthly churn dropped from 1,200 to 730 — a 39% reduction, saving TeleCo ~£85,000 per month.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SECOND CASE: SALES FORECAST -->
+<h2>Second Example: Sales Forecasting at a Retail Chain</h2>
+<div class="intro-box">
+  <p><strong>Business problem:</strong> <em>"Our inventory team orders too much or too little stock every month."</em><br><br>
+  Logical translation through CRISP-DM: We need to predict weekly unit sales per product per store for the next 4 weeks so that the procurement team can order the right quantities. Target variable: <em>units_sold_next_week</em>. This is a <strong>regression problem</strong> at the store-product-week level.<br><br>
+  Required data: historical sales (24 months), promotional calendar, store metadata (size, region, type), product categories, public holidays, and weather data for regional stores. Formulated questions include: <em>"What is the expected sales volume for Product X at Store Y next week?"</em> and <em>"Which products have highly seasonal demand patterns?"</em></p>
+</div>
+
+<!-- KEY TAKEAWAYS -->
+<div class="takeaways">
+  <h2>Key Takeaways</h2>
+  <div class="tk-grid">
+    <div class="tk-item"><strong>CRISP-DM is iterative, not linear</strong> Results from any phase can — and often should — send you back to revise an earlier phase, especially Evaluation → Business Understanding.</div>
+    <div class="tk-item"><strong>Business Understanding is everything</strong> The entire project is built on the clarity established here. A vague goal produces a useless model, no matter how technically sophisticated.</div>
+    <div class="tk-item"><strong>Logical thinking means asking "why"</strong> At every phase, ask why you are making each decision: why this data, why this model, why this threshold. This prevents mechanical, unthinking execution.</div>
+    <div class="tk-item"><strong>Translation = making goals measurable</strong> Always convert business objectives (vague) → measurable targets → specific data questions → data mining task type. This is the core analytical skill.</div>
+    <div class="tk-item"><strong>Data Preparation dominates time</strong> Expect to spend 60–80% of project effort in Phase 3. Well-prepared data with thoughtful feature engineering consistently outperforms clever algorithms on messy data.</div>
+    <div class="tk-item"><strong>Evaluation is a business check, not just statistics</strong> A model with 95% accuracy can fail if it does not align with business constraints, fairness requirements, or actionable outputs.</div>
+  </div>
+
+  <div style="margin-top:24px;padding:18px 20px;background:rgba(255,255,255,0.07);border-radius:10px;font-size:13px;color:rgba(255,255,255,0.65)">
+    <strong style="color:#fff;">The one-sentence summary:</strong> CRISP-DM succeeds because it forces you to understand the problem before solving it, uses each phase's output as the input for the next, and treats the process as a loop — not a straight line.
+  </div>
+</div>
+
+</div>
+</body>
+</html>

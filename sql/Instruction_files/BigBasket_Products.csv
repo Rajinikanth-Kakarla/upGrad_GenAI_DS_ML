@@ -1,0 +1,199 @@
+﻿index,product,category,sub_category,brand,sale_price,market_price,type,rating,description,discount_pct
+1,Filter Coffee - 250ml,Beverages,Tea & Coffee,Bisleri,112.92,194.1,Grocery,4.2,Bisleri Filter Coffee - 250ml,41.82
+2,Protein Shake - 500g,Beverages,Health Drinks,Tata Tea,132.87,190.54,Grocery,2.6,Tata Tea Protein Shake - 500g,30.27
+3,Margarine - Fresh,Bakery & Dairy,Butter & Margarine,Britannia,122.13,236.99,Grocery,4.4,Britannia Margarine - Fresh,48.47
+4,White Chocolate - 1kg,Snacks & Branded Foods,Chocolates,Britannia,106.8,187.94,Grocery,2.8,Britannia White Chocolate - 1kg,43.17
+5,Lunch Box - Fresh,"Kitchen, Garden & Pets",Kitchen Accessories,Prestige,210.1,226.33,Grocery,3.6,Prestige Lunch Box - Fresh,7.17
+6,Electrolyte Drink - Extra Large,Beverages,Health Drinks,Tata Tea,260.85,502.45,Grocery,3.9,Tata Tea Electrolyte Drink - Extra Large,48.08
+7,Masala Chai - 1L,Beverages,Tea & Coffee,Bisleri,411.85,788.47,Grocery,4.7,Bisleri Masala Chai - 1L,47.77
+8,Plant Seeds - 1kg,"Kitchen, Garden & Pets",Gardening,Milton,260.96,308.74,Grocery,3.2,Milton Plant Seeds - 1kg,15.48
+9,Apple Juice - 1kg,Beverages,Juices,Red Bull,310.17,380.56,Grocery,4.8,Red Bull Apple Juice - 1kg,18.5
+10,Mozzarella Cheese,Bakery & Dairy,Cheese & Paneer,Amul,485.58,647.94,Grocery,2.7,Amul Mozzarella Cheese,25.06
+11,Body Lotion - Value Pack,Beauty & Hygiene,Skin Care,Lakme,446.32,710.05,Grocery,2.9,Lakme Body Lotion - Value Pack,37.14
+12,Butter Cookies - Fresh,Snacks & Branded Foods,Biscuits & Cookies,KitKat,233.13,354.18,Grocery,3.4,KitKat Butter Cookies - Fresh,34.18
+13,Milk Chocolate - 500g,Snacks & Branded Foods,Chocolates,Lays,121.12,139.22,Grocery,4.2,Lays Milk Chocolate - 500g,13.0
+14,Kombucha - Organic,Beverages,Health Drinks,Tropicana,145.52,216.1,Grocery,4.9,Tropicana Kombucha - Organic,32.66
+15,Energy Drink - 500g,Beverages,Cold Drinks,Bisleri,216.8,248.93,Grocery,2.5,Bisleri Energy Drink - 500g,12.91
+16,Floor Cleaner - Extra Large,Cleaning & Household,Cleaning Supplies,Vim,159.39,252.79,Grocery,4.0,Vim Floor Cleaner - Extra Large,36.95
+17,Bhujia - Fresh,Snacks & Branded Foods,Namkeen,Parle,256.54,272.84,Grocery,4.8,Parle Bhujia - Fresh,5.97
+18,Toilet Cleaner - Fresh,Cleaning & Household,Cleaning Supplies,Surf Excel,688.2,758.62,Grocery,3.7,Surf Excel Toilet Cleaner - Fresh,9.28
+19,Mango Juice - Organic,Beverages,Juices,Nescafe,102.1,148.8,Grocery,4.0,Nescafe Mango Juice - Organic,31.38
+20,Skimmed Milk - Extra Large,Bakery & Dairy,Milk,Modern,385.14,526.9,Grocery,3.8,Modern Skimmed Milk - Extra Large,26.9
+21,Orange Juice - Pack of 6,Beverages,Juices,Nescafe,24.51,36.41,Grocery,4.0,Nescafe Orange Juice - Pack of 6,32.68
+22,Apple - 500g,Fruits & Vegetables,Fresh Fruits,FreshO,377.77,726.23,Grocery,2.7,FreshO Apple - 500g,47.98
+23,Mozzarella Cheese - Organic,Bakery & Dairy,Cheese & Paneer,Mother Dairy,59.41,123.2,Grocery,3.9,Mother Dairy Mozzarella Cheese - Organic,51.78
+24,Boneless Chicken - 250ml,"Eggs, Meat & Fish",Chicken,Country Delight,58.06,93.57,Grocery,3.4,Country Delight Boneless Chicken - 250ml,37.95
+25,Plastic Box,"Kitchen, Garden & Pets",Storage,Tupperware,260.67,334.04,Grocery,4.7,Tupperware Plastic Box,21.96
+26,Skimmed Milk - 1kg,Bakery & Dairy,Milk,Britannia,283.0,349.07,Grocery,3.1,Britannia Skimmed Milk - 1kg,18.93
+27,Protein Shake,Beverages,Health Drinks,Red Bull,359.34,528.67,Grocery,2.5,Red Bull Protein Shake,32.03
+28,Mango Juice - Premium,Beverages,Juices,Nescafe,204.72,395.46,Grocery,4.8,Nescafe Mango Juice - Premium,48.23
+29,Chocolate Bar - 1L,Snacks & Branded Foods,Chocolates,Lays,414.0,742.68,Grocery,3.2,Lays Chocolate Bar - 1L,44.26
+30,Chicken Legs - 250ml,"Eggs, Meat & Fish",Chicken,Godrej Tyson,512.21,775.59,Grocery,3.9,Godrej Tyson Chicken Legs - 250ml,33.96
+31,Dry Shampoo - Premium,Beauty & Hygiene,Hair Care,Dove,215.85,412.22,Grocery,2.9,Dove Dry Shampoo - Premium,47.64
+32,Orange Juice - Extra Large,Beverages,Juices,Tata Tea,517.86,692.22,Grocery,4.9,Tata Tea Orange Juice - Extra Large,25.19
+33,White Bread - Value Pack,Bakery & Dairy,Bread & Buns,Milky Mist,355.55,532.75,Grocery,3.3,Milky Mist White Bread - Value Pack,33.26
+34,Glass Cleaner - 250ml,Cleaning & Household,Cleaning Supplies,Colin,200.95,227.18,Grocery,4.1,Colin Glass Cleaner - 250ml,11.55
+35,Mutton Curry Cut - Premium,"Eggs, Meat & Fish",Mutton,Suguna,337.26,504.5,Grocery,2.7,Suguna Mutton Curry Cut - Premium,33.15
+36,Fresh Paneer - 500g,Bakery & Dairy,Cheese & Paneer,Britannia,540.13,705.83,Grocery,2.9,Britannia Fresh Paneer - 500g,23.48
+37,Fabric Softener - Extra Large,Cleaning & Household,Detergents,Colin,51.5,100.8,Grocery,3.2,Colin Fabric Softener - Extra Large,48.91
+38,Mixed Fruit Juice - Fresh,Beverages,Juices,Real,143.48,184.29,Grocery,4.2,Real Mixed Fruit Juice - Fresh,22.14
+39,Dishwash Liquid - 500g,Cleaning & Household,Dishwash,Dettol,275.55,514.74,Grocery,2.6,Dettol Dishwash Liquid - 500g,46.47
+40,Sunscreen - 1kg,Beauty & Hygiene,Skin Care,Lakme,403.26,598.16,Grocery,3.6,Lakme Sunscreen - 1kg,32.58
+41,Watermelon - 1kg,Fruits & Vegetables,Fresh Fruits,FreshO,237.35,445.56,Grocery,4.0,FreshO Watermelon - 1kg,46.73
+42,Milk Chocolate - 1L,Snacks & Branded Foods,Chocolates,Parle,147.18,304.43,Grocery,4.9,Parle Milk Chocolate - 1L,51.65
+43,Dragon Fruit - Extra Large,Fruits & Vegetables,Exotic Fruits,Nature's Best,56.09,100.18,Grocery,4.7,Nature's Best Dragon Fruit - Extra Large,44.01
+44,Cat Food - 1kg,"Kitchen, Garden & Pets",Pet Food,Pedigree,663.36,707.5,Grocery,4.3,Pedigree Cat Food - 1kg,6.24
+45,Deo Roll-On - 1L,Beauty & Hygiene,Deodorants,Lakme,86.41,144.17,Grocery,3.5,Lakme Deo Roll-On - 1L,40.06
+46,Mint Leaves - Premium,Fruits & Vegetables,Herbs & Seasonings,Nature's Best,158.0,292.73,Grocery,4.7,Nature's Best Mint Leaves - Premium,46.03
+47,Burger Buns - Pack of 6,Bakery & Dairy,Bread & Buns,Britannia,217.21,237.31,Grocery,4.4,Britannia Burger Buns - Pack of 6,8.47
+48,Body Spray,Beauty & Hygiene,Deodorants,Lakme,51.11,109.97,Grocery,2.9,Lakme Body Spray,53.52
+49,Stain Remover - Pack of 6,Cleaning & Household,Detergents,Surf Excel,466.59,588.27,Grocery,4.0,Surf Excel Stain Remover - Pack of 6,20.68
+50,Whey Protein - 1L,Beverages,Health Drinks,Red Bull,39.98,54.62,Grocery,3.8,Red Bull Whey Protein - 1L,26.8
+51,Cheddar Cheese - Extra Large,Bakery & Dairy,Cheese & Paneer,Mother Dairy,471.28,738.2,Grocery,4.2,Mother Dairy Cheddar Cheese - Extra Large,36.16
+52,Energy Drink - Extra Large,Beverages,Cold Drinks,Red Bull,253.51,338.55,Grocery,3.2,Red Bull Energy Drink - Extra Large,25.12
+53,Marie Biscuits - Extra Large,Snacks & Branded Foods,Biscuits & Cookies,Haldirams,520.85,603.54,Grocery,3.9,Haldirams Marie Biscuits - Extra Large,13.7
+54,Lunch Box - 250ml,"Kitchen, Garden & Pets",Kitchen Accessories,Prestige,234.51,355.31,Grocery,4.1,Prestige Lunch Box - 250ml,34.0
+55,Catla Fish - Organic,"Eggs, Meat & Fish",Fish & Seafood,Country Delight,194.32,389.09,Grocery,4.5,Country Delight Catla Fish - Organic,50.06
+56,Corn Chips - 500g,Snacks & Branded Foods,Chips & Crisps,Britannia,378.19,658.37,Grocery,4.2,Britannia Corn Chips - 500g,42.56
+57,Full Cream Milk,Bakery & Dairy,Milk,Britannia,150.31,210.98,Grocery,4.6,Britannia Full Cream Milk,28.76
+58,Whey Protein - Value Pack,Beverages,Health Drinks,Tropicana,335.85,405.61,Grocery,4.1,Tropicana Whey Protein - Value Pack,17.2
+59,Apple - 1kg,Fruits & Vegetables,Fresh Fruits,Farm Fresh,389.65,647.21,Grocery,3.7,Farm Fresh Apple - 1kg,39.8
+60,Brown Bread - Premium,Bakery & Dairy,Bread & Buns,Mother Dairy,246.59,540.71,Grocery,4.0,Mother Dairy Brown Bread - Premium,54.4
+61,Catla Fish - Premium,"Eggs, Meat & Fish",Fish & Seafood,Country Delight,213.02,371.05,Grocery,4.6,Country Delight Catla Fish - Premium,42.59
+62,Dishwash Bar - 1L,Cleaning & Household,Dishwash,Colin,215.4,363.1,Grocery,3.1,Colin Dishwash Bar - 1L,40.68
+63,Toothpaste - 1kg,Beauty & Hygiene,Oral Care,Nivea,104.41,137.65,Grocery,2.9,Nivea Toothpaste - 1kg,24.15
+64,Burger Buns - Pack of 6,Bakery & Dairy,Bread & Buns,Mother Dairy,328.93,443.24,Grocery,3.0,Mother Dairy Burger Buns - Pack of 6,25.79
+65,Plastic Box - Fresh,"Kitchen, Garden & Pets",Storage,Whiskas,299.93,316.7,Grocery,3.4,Whiskas Plastic Box - Fresh,5.3
+66,Steel Container - Premium,"Kitchen, Garden & Pets",Storage,Whiskas,139.94,191.15,Grocery,2.6,Whiskas Steel Container - Premium,26.79
+67,Deo Roll-On - Premium,Beauty & Hygiene,Deodorants,Lakme,338.86,737.24,Grocery,3.8,Lakme Deo Roll-On - Premium,54.04
+68,Chopping Board - 1kg,"Kitchen, Garden & Pets",Kitchen Accessories,Tupperware,598.08,696.14,Grocery,3.2,Tupperware Chopping Board - 1kg,14.09
+69,Sunscreen - Pack of 6,Beauty & Hygiene,Skin Care,Axe,466.73,613.76,Grocery,4.4,Axe Sunscreen - Pack of 6,23.96
+70,Fertilizer,"Kitchen, Garden & Pets",Gardening,Tupperware,558.29,604.24,Grocery,4.9,Tupperware Fertilizer,7.6
+71,White Bread - 250ml,Bakery & Dairy,Bread & Buns,Amul,164.94,175.5,Grocery,2.9,Amul White Bread - 250ml,6.02
+72,Milk Chocolate - Fresh,Snacks & Branded Foods,Chocolates,KitKat,544.75,759.25,Grocery,3.1,KitKat Milk Chocolate - Fresh,28.25
+73,Face Serum - 500g,Beauty & Hygiene,Skin Care,Nivea,544.03,626.68,Grocery,3.3,Nivea Face Serum - 500g,13.19
+74,Blueberries - 250ml,Fruits & Vegetables,Exotic Fruits,Farm Fresh,47.94,79.28,Grocery,4.1,Farm Fresh Blueberries - 250ml,39.53
+75,Cola Drink - Fresh,Beverages,Cold Drinks,Bisleri,489.49,630.46,Grocery,3.6,Bisleri Cola Drink - Fresh,22.36
+76,Hair Oil,Beauty & Hygiene,Hair Care,Nivea,367.85,682.67,Grocery,2.8,Nivea Hair Oil,46.12
+77,Deo Roll-On - Value Pack,Beauty & Hygiene,Deodorants,Lakme,108.46,157.39,Grocery,4.1,Lakme Deo Roll-On - Value Pack,31.09
+78,Prawns - Pack of 6,"Eggs, Meat & Fish",Fish & Seafood,Country Delight,365.87,684.34,Grocery,2.7,Country Delight Prawns - Pack of 6,46.54
+79,Boneless Chicken - Pack of 6,"Eggs, Meat & Fish",Chicken,Country Delight,22.23,42.39,Grocery,3.0,Country Delight Boneless Chicken - Pack of 6,47.56
+80,Fresh Paneer - 1L,Bakery & Dairy,Cheese & Paneer,Modern,423.57,706.65,Grocery,3.2,Modern Fresh Paneer - 1L,40.06
+81,Potato - Value Pack,Fruits & Vegetables,Fresh Vegetables,FreshO,228.99,401.09,Grocery,4.2,FreshO Potato - Value Pack,42.91
+82,Rohu Fish - 1L,"Eggs, Meat & Fish",Fish & Seafood,Suguna,116.5,192.85,Grocery,3.3,Suguna Rohu Fish - 1L,39.59
+83,Body Spray - Value Pack,Beauty & Hygiene,Deodorants,Nivea,538.07,797.37,Grocery,3.4,Nivea Body Spray - Value Pack,32.52
+84,Mutton Chops - 250ml,"Eggs, Meat & Fish",Mutton,SKM,97.42,114.11,Grocery,2.8,SKM Mutton Chops - 250ml,14.63
+85,Marie Biscuits - 1L,Snacks & Branded Foods,Biscuits & Cookies,Parle,270.18,585.18,Grocery,3.8,Parle Marie Biscuits - 1L,53.83
+86,Fabric Softener - 250ml,Cleaning & Household,Detergents,Harpic,240.85,301.49,Grocery,4.3,Harpic Fabric Softener - 250ml,20.11
+87,Bhujia - Organic,Snacks & Branded Foods,Namkeen,Lays,118.47,247.87,Grocery,4.1,Lays Bhujia - Organic,52.2
+88,Organic Eggs - Premium,"Eggs, Meat & Fish",Eggs,Suguna,306.71,393.4,Grocery,4.9,Suguna Organic Eggs - Premium,22.04
+89,Dishwash Liquid - Value Pack,Cleaning & Household,Dishwash,Surf Excel,266.95,403.56,Grocery,4.2,Surf Excel Dishwash Liquid - Value Pack,33.85
+90,Butter Cookies - 500g,Snacks & Branded Foods,Biscuits & Cookies,Cadbury,708.4,795.26,Grocery,4.4,Cadbury Butter Cookies - 500g,10.92
+91,Margarine - 1L,Bakery & Dairy,Butter & Margarine,Mother Dairy,314.36,690.93,Grocery,3.3,Mother Dairy Margarine - 1L,54.5
+92,Watermelon - 250ml,Fruits & Vegetables,Fresh Fruits,Nature's Best,205.91,226.42,Grocery,3.1,Nature's Best Watermelon - 250ml,9.06
+93,Mango Juice - Premium,Beverages,Juices,Tata Tea,398.79,557.71,Grocery,2.6,Tata Tea Mango Juice - Premium,28.5
+94,Gel Freshener - 500g,Cleaning & Household,Fresheners,Colin,271.43,556.16,Grocery,4.5,Colin Gel Freshener - 500g,51.2
+95,Unsalted Butter - Extra Large,Bakery & Dairy,Butter & Margarine,Amul,111.31,136.21,Grocery,2.9,Amul Unsalted Butter - Extra Large,18.28
+96,Capsicum - Fresh,Fruits & Vegetables,Fresh Vegetables,Organic India,539.44,738.53,Grocery,3.7,Organic India Capsicum - Fresh,26.96
+97,Scrub Pad - Premium,Cleaning & Household,Dishwash,Dettol,76.95,82.74,Grocery,3.6,Dettol Scrub Pad - Premium,7.0
+98,Toothpaste - 250ml,Beauty & Hygiene,Oral Care,Dove,409.81,770.29,Grocery,3.9,Dove Toothpaste - 250ml,46.8
+99,Dragon Fruit - Premium,Fruits & Vegetables,Exotic Fruits,FreshO,309.62,424.79,Grocery,3.2,FreshO Dragon Fruit - Premium,27.11
+100,Glass Jar - Pack of 6,"Kitchen, Garden & Pets",Storage,Tupperware,267.24,338.51,Grocery,2.8,Tupperware Glass Jar - Pack of 6,21.05
+101,Moong Dal Namkeen - 1L,Snacks & Branded Foods,Namkeen,Haldirams,402.49,536.82,Grocery,4.4,Haldirams Moong Dal Namkeen - 1L,25.02
+102,Curry Leaves - 1L,Fruits & Vegetables,Herbs & Seasonings,FreshO,126.52,272.15,Grocery,3.5,FreshO Curry Leaves - 1L,53.51
+103,Coriander Leaves - 250ml,Fruits & Vegetables,Herbs & Seasonings,Farm Fresh,271.04,424.38,Grocery,3.7,Farm Fresh Coriander Leaves - 250ml,36.13
+104,Organic Eggs - Organic,"Eggs, Meat & Fish",Eggs,Godrej Tyson,98.48,122.19,Grocery,4.7,Godrej Tyson Organic Eggs - Organic,19.4
+105,Brown Eggs - 1kg,"Eggs, Meat & Fish",Eggs,Suguna,247.48,262.39,Grocery,3.5,Suguna Brown Eggs - 1kg,5.68
+106,White Bread - Extra Large,Bakery & Dairy,Bread & Buns,Mother Dairy,468.89,669.07,Grocery,4.3,Mother Dairy White Bread - Extra Large,29.92
+107,Scrub Pad - 250ml,Cleaning & Household,Dishwash,Lizol,330.26,376.29,Grocery,3.0,Lizol Scrub Pad - 250ml,12.23
+108,Veggie Crisps - Pack of 6,Snacks & Branded Foods,Chips & Crisps,Britannia,521.2,748.71,Grocery,4.6,Britannia Veggie Crisps - Pack of 6,30.39
+109,Gel Freshener - 1kg,Cleaning & Household,Fresheners,Vim,260.7,368.31,Grocery,3.3,Vim Gel Freshener - 1kg,29.22
+110,Steel Container - 250ml,"Kitchen, Garden & Pets",Storage,Prestige,388.28,466.0,Grocery,4.4,Prestige Steel Container - 250ml,16.68
+111,Blueberries - Value Pack,Fruits & Vegetables,Exotic Fruits,Farm Fresh,438.04,790.96,Grocery,4.1,Farm Fresh Blueberries - Value Pack,44.62
+112,Dark Chocolate - Organic,Snacks & Branded Foods,Chocolates,Lays,606.02,772.98,Grocery,2.8,Lays Dark Chocolate - Organic,21.6
+113,White Eggs - 1kg,"Eggs, Meat & Fish",Eggs,Country Delight,211.55,339.78,Grocery,2.9,Country Delight White Eggs - 1kg,37.74
+114,Boneless Mutton - Extra Large,"Eggs, Meat & Fish",Mutton,SKM,64.94,82.65,Grocery,4.2,SKM Boneless Mutton - Extra Large,21.43
+115,Potting Mix - Fresh,"Kitchen, Garden & Pets",Gardening,Milton,46.55,73.37,Grocery,4.8,Milton Potting Mix - Fresh,36.55
+116,Fabric Softener,Cleaning & Household,Detergents,Surf Excel,189.75,248.83,Grocery,2.9,Surf Excel Fabric Softener,23.74
+117,Cat Food - 500g,"Kitchen, Garden & Pets",Pet Food,Pedigree,375.87,495.4,Grocery,4.2,Pedigree Cat Food - 500g,24.13
+118,Boneless Chicken - Extra Large,"Eggs, Meat & Fish",Chicken,Godrej Tyson,179.35,218.1,Grocery,2.5,Godrej Tyson Boneless Chicken - Extra Large,17.77
+119,Mutton Curry Cut - Premium,"Eggs, Meat & Fish",Mutton,Godrej Tyson,345.45,757.28,Grocery,3.2,Godrej Tyson Mutton Curry Cut - Premium,54.38
+120,Plant Seeds - 250ml,"Kitchen, Garden & Pets",Gardening,Milton,418.41,799.51,Grocery,2.8,Milton Plant Seeds - 250ml,47.67
+121,Plant Seeds - 1L,"Kitchen, Garden & Pets",Gardening,Whiskas,19.85,37.11,Grocery,3.5,Whiskas Plant Seeds - 1L,46.51
+122,Papaya - 1L,Fruits & Vegetables,Fresh Fruits,Farm Fresh,521.9,625.08,Grocery,4.5,Farm Fresh Papaya - 1L,16.51
+123,Double Toned Milk - Extra Large,Bakery & Dairy,Milk,Milky Mist,345.05,609.35,Grocery,4.2,Milky Mist Double Toned Milk - Extra Large,43.37
+124,Potato Chips - 1L,Snacks & Branded Foods,Chips & Crisps,KitKat,592.77,635.12,Grocery,3.4,KitKat Potato Chips - 1L,6.67
+125,Corn Chips - Value Pack,Snacks & Branded Foods,Chips & Crisps,Britannia,138.78,157.0,Grocery,3.8,Britannia Corn Chips - Value Pack,11.61
+126,Mouthwash - Premium,Beauty & Hygiene,Oral Care,Pantene,621.53,774.56,Grocery,4.7,Pantene Mouthwash - Premium,19.76
+127,Whey Protein - 250ml,Beverages,Health Drinks,Tata Tea,406.18,690.91,Grocery,4.9,Tata Tea Whey Protein - 250ml,41.21
+128,Shampoo - 1L,Beauty & Hygiene,Hair Care,Axe,316.88,438.53,Grocery,4.2,Axe Shampoo - 1L,27.74
+129,Dishwasher Pods - 500g,Cleaning & Household,Dishwash,Colin,390.25,546.37,Grocery,4.0,Colin Dishwasher Pods - 500g,28.57
+130,Moisturizer - Extra Large,Beauty & Hygiene,Skin Care,Lakme,328.19,662.61,Grocery,3.3,Lakme Moisturizer - Extra Large,50.47
+131,Storage Container,"Kitchen, Garden & Pets",Kitchen Accessories,Pedigree,181.13,257.4,Grocery,2.7,Pedigree Storage Container,29.63
+132,White Chocolate - Extra Large,Snacks & Branded Foods,Chocolates,Haldirams,457.65,760.52,Grocery,3.9,Haldirams White Chocolate - Extra Large,39.82
+133,Milk Chocolate - Premium,Snacks & Branded Foods,Chocolates,KitKat,240.34,500.21,Grocery,3.2,KitKat Milk Chocolate - Premium,51.95
+134,Body Lotion - 250ml,Beauty & Hygiene,Skin Care,Axe,618.75,687.25,Grocery,4.2,Axe Body Lotion - 250ml,9.97
+135,Hair Oil - 250ml,Beauty & Hygiene,Hair Care,Axe,368.6,775.2,Grocery,4.6,Axe Hair Oil - 250ml,52.45
+136,Orange Juice,Beverages,Juices,Bisleri,524.84,633.7,Grocery,2.8,Bisleri Orange Juice,17.18
+137,Brown Bread - Fresh,Bakery & Dairy,Bread & Buns,Milky Mist,97.08,188.44,Grocery,3.3,Milky Mist Brown Bread - Fresh,48.48
+138,Pita Chips - 1kg,Snacks & Branded Foods,Chips & Crisps,Britannia,243.08,441.37,Grocery,2.8,Britannia Pita Chips - 1kg,44.93
+139,Onion - 250ml,Fruits & Vegetables,Fresh Vegetables,FreshO,451.56,479.31,Grocery,3.2,FreshO Onion - 250ml,5.79
+140,Milk Chocolate - 500g,Snacks & Branded Foods,Chocolates,Cadbury,219.61,391.47,Grocery,3.8,Cadbury Milk Chocolate - 500g,43.9
+141,Whey Protein - Fresh,Beverages,Health Drinks,Red Bull,30.05,53.82,Grocery,4.7,Red Bull Whey Protein - Fresh,44.17
+142,Dishwash Liquid,Cleaning & Household,Dishwash,Colin,420.5,798.9,Grocery,3.6,Colin Dishwash Liquid,47.37
+143,Kombucha - 500g,Beverages,Health Drinks,Bisleri,569.17,721.43,Grocery,2.9,Bisleri Kombucha - 500g,21.11
+144,Chana Dal - Value Pack,Snacks & Branded Foods,Namkeen,Cadbury,544.91,795.81,Grocery,3.6,Cadbury Chana Dal - Value Pack,31.53
+145,Water Bottle - Value Pack,"Kitchen, Garden & Pets",Kitchen Accessories,Tupperware,311.08,372.21,Grocery,3.3,Tupperware Water Bottle - Value Pack,16.42
+146,Rohu Fish - Pack of 6,"Eggs, Meat & Fish",Fish & Seafood,Country Delight,217.88,352.88,Grocery,3.4,Country Delight Rohu Fish - Pack of 6,38.26
+147,Corn Chips - Extra Large,Snacks & Branded Foods,Chips & Crisps,Cadbury,89.18,115.34,Grocery,4.2,Cadbury Corn Chips - Extra Large,22.68
+148,Lunch Box - Pack of 6,"Kitchen, Garden & Pets",Kitchen Accessories,Prestige,70.19,100.81,Grocery,2.9,Prestige Lunch Box - Pack of 6,30.37
+149,Chicken Legs - Organic,"Eggs, Meat & Fish",Chicken,Suguna,174.42,306.7,Grocery,3.9,Suguna Chicken Legs - Organic,43.13
+150,Lunch Box,"Kitchen, Garden & Pets",Kitchen Accessories,Whiskas,96.22,160.72,Grocery,3.3,Whiskas Lunch Box,40.13
+151,Toothbrush - 1kg,Beauty & Hygiene,Oral Care,Dove,346.12,461.73,Grocery,2.9,Dove Toothbrush - 1kg,25.04
+152,Orange - Value Pack,Fruits & Vegetables,Fresh Fruits,Nature's Best,325.73,373.84,Grocery,3.3,Nature's Best Orange - Value Pack,12.87
+153,Conditioner - 1kg,Beauty & Hygiene,Hair Care,Dove,562.9,608.46,Grocery,2.7,Dove Conditioner - 1kg,7.49
+154,Salmon Fillet - Value Pack,"Eggs, Meat & Fish",Fish & Seafood,Country Delight,133.44,233.07,Grocery,2.8,Country Delight Salmon Fillet - Value Pack,42.75
+155,Chopping Board - Organic,"Kitchen, Garden & Pets",Kitchen Accessories,Prestige,501.07,540.36,Grocery,3.5,Prestige Chopping Board - Organic,7.27
+156,Mango - 250ml,Fruits & Vegetables,Fresh Fruits,Nature's Best,351.28,618.53,Grocery,3.2,Nature's Best Mango - 250ml,43.21
+157,Instant Coffee - 1kg,Beverages,Tea & Coffee,Tropicana,82.56,120.76,Grocery,3.1,Tropicana Instant Coffee - 1kg,31.63
+158,Shampoo - Value Pack,Beauty & Hygiene,Hair Care,Axe,16.94,34.62,Grocery,4.7,Axe Shampoo - Value Pack,51.07
+159,Zip Lock Bags - 500g,"Kitchen, Garden & Pets",Storage,Milton,156.85,335.93,Grocery,2.9,Milton Zip Lock Bags - 500g,53.31
+160,Boneless Mutton - 500g,"Eggs, Meat & Fish",Mutton,Suguna,137.53,209.79,Grocery,3.8,Suguna Boneless Mutton - 500g,34.44
+161,Garden Tools - Pack of 6,"Kitchen, Garden & Pets",Gardening,Prestige,572.35,627.71,Grocery,4.1,Prestige Garden Tools - Pack of 6,8.82
+162,Mozzarella Cheese - 250ml,Bakery & Dairy,Cheese & Paneer,Modern,82.36,100.19,Grocery,2.9,Modern Mozzarella Cheese - 250ml,17.8
+163,Veggie Crisps - Premium,Snacks & Branded Foods,Chips & Crisps,Parle,346.87,608.47,Grocery,3.6,Parle Veggie Crisps - Premium,42.99
+164,Dental Floss - 500g,Beauty & Hygiene,Oral Care,Pantene,244.69,385.76,Grocery,4.5,Pantene Dental Floss - 500g,36.57
+165,Kiwi - Premium,Fruits & Vegetables,Exotic Fruits,FreshO,343.27,372.49,Grocery,4.6,FreshO Kiwi - Premium,7.84
+166,Chamomile Tea - Organic,Beverages,Tea & Coffee,Red Bull,211.08,319.9,Grocery,4.9,Red Bull Chamomile Tea - Organic,34.02
+167,Curry Leaves - Fresh,Fruits & Vegetables,Herbs & Seasonings,Nature's Best,341.95,390.99,Grocery,2.7,Nature's Best Curry Leaves - Fresh,12.54
+168,Cola Drink - Organic,Beverages,Cold Drinks,Bisleri,487.53,523.98,Grocery,4.3,Bisleri Cola Drink - Organic,6.96
+169,Chicken Legs - 1L,"Eggs, Meat & Fish",Chicken,SKM,181.31,322.18,Grocery,4.2,SKM Chicken Legs - 1L,43.72
+170,Kiwi - 500g,Fruits & Vegetables,Exotic Fruits,FreshO,344.47,455.21,Grocery,3.1,FreshO Kiwi - 500g,24.33
+171,Mixture - Pack of 6,Snacks & Branded Foods,Namkeen,Lays,162.94,261.98,Grocery,4.2,Lays Mixture - Pack of 6,37.8
+172,Veggie Crisps - Extra Large,Snacks & Branded Foods,Chips & Crisps,Britannia,346.42,637.5,Grocery,4.2,Britannia Veggie Crisps - Extra Large,45.66
+173,Electrolyte Drink,Beverages,Health Drinks,Red Bull,260.39,302.83,Grocery,3.0,Red Bull Electrolyte Drink,14.01
+174,Chicken Breast - 1kg,"Eggs, Meat & Fish",Chicken,Godrej Tyson,42.32,80.19,Grocery,2.8,Godrej Tyson Chicken Breast - 1kg,47.23
+175,Strawberries - Value Pack,Fruits & Vegetables,Exotic Fruits,Nature's Best,120.62,140.32,Grocery,4.2,Nature's Best Strawberries - Value Pack,14.04
+176,Chocolate Bar - Pack of 6,Snacks & Branded Foods,Chocolates,Lays,455.15,547.56,Grocery,3.6,Lays Chocolate Bar - Pack of 6,16.88
+177,Dishwash Bar - 1L,Cleaning & Household,Dishwash,Harpic,431.29,773.17,Grocery,4.8,Harpic Dishwash Bar - 1L,44.22
+178,Processed Cheese - Premium,Bakery & Dairy,Cheese & Paneer,Milky Mist,347.87,620.16,Grocery,3.8,Milky Mist Processed Cheese - Premium,43.91
+179,Cat Food - 1L,"Kitchen, Garden & Pets",Pet Food,Pedigree,43.08,60.7,Grocery,3.4,Pedigree Cat Food - 1L,29.03
+180,Green Tea - 1kg,Beverages,Tea & Coffee,Real,115.77,232.78,Grocery,2.9,Real Green Tea - 1kg,50.27
+181,Chopping Board - Pack of 6,"Kitchen, Garden & Pets",Kitchen Accessories,Pedigree,553.77,745.77,Grocery,3.5,Pedigree Chopping Board - Pack of 6,25.75
+182,Moisturizer - Pack of 6,Beauty & Hygiene,Skin Care,Axe,154.29,195.14,Grocery,2.7,Axe Moisturizer - Pack of 6,20.93
+183,Moisturizer - 1L,Beauty & Hygiene,Skin Care,Pantene,525.03,735.57,Grocery,4.6,Pantene Moisturizer - 1L,28.62
+184,Rohu Fish,"Eggs, Meat & Fish",Fish & Seafood,Suguna,116.95,219.62,Grocery,3.9,Suguna Rohu Fish,46.75
+185,Water Bottle - 1L,"Kitchen, Garden & Pets",Kitchen Accessories,Prestige,95.57,115.04,Grocery,4.1,Prestige Water Bottle - 1L,16.92
+186,Omega-3 Eggs - Fresh,"Eggs, Meat & Fish",Eggs,Suguna,277.78,438.12,Grocery,3.9,Suguna Omega-3 Eggs - Fresh,36.6
+187,Bhujia - Fresh,Snacks & Branded Foods,Namkeen,Haldirams,196.21,295.2,Grocery,3.0,Haldirams Bhujia - Fresh,33.53
+188,Cola Drink - Value Pack,Beverages,Cold Drinks,Tata Tea,650.88,701.2,Grocery,3.5,Tata Tea Cola Drink - Value Pack,7.18
+189,Toothpaste - Pack of 6,Beauty & Hygiene,Oral Care,Lakme,493.81,635.05,Grocery,4.3,Lakme Toothpaste - Pack of 6,22.24
+190,Cola Drink - Pack of 6,Beverages,Cold Drinks,Nescafe,242.23,445.89,Grocery,2.9,Nescafe Cola Drink - Pack of 6,45.67
+191,Catla Fish - 500g,"Eggs, Meat & Fish",Fish & Seafood,Godrej Tyson,276.65,578.52,Grocery,2.6,Godrej Tyson Catla Fish - 500g,52.18
+192,White Bread - Pack of 6,Bakery & Dairy,Bread & Buns,Britannia,517.87,748.03,Grocery,5.0,Britannia White Bread - Pack of 6,30.77
+193,Mutton Keema - 1L,"Eggs, Meat & Fish",Mutton,Suguna,167.0,298.44,Grocery,4.7,Suguna Mutton Keema - 1L,44.04
+194,Mouthwash - Value Pack,Beauty & Hygiene,Oral Care,Dove,412.82,713.8,Grocery,4.7,Dove Mouthwash - Value Pack,42.17
+195,Fertilizer - Premium,"Kitchen, Garden & Pets",Gardening,Pedigree,169.01,306.53,Grocery,3.2,Pedigree Fertilizer - Premium,44.86
+196,Kombucha - Fresh,Beverages,Health Drinks,Tata Tea,684.53,796.18,Grocery,3.2,Tata Tea Kombucha - Fresh,14.02
+197,Filter Coffee - 1L,Beverages,Tea & Coffee,Real,217.44,367.81,Grocery,2.9,Real Filter Coffee - 1L,40.88
+198,Mutton Curry Cut - Pack of 6,"Eggs, Meat & Fish",Mutton,Country Delight,365.96,499.58,Grocery,4.1,Country Delight Mutton Curry Cut - Pack of 6,26.75

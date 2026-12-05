@@ -1,0 +1,11 @@
+CustomerID,CustomerName,City,Country,Segment,JoinDate
+C001,Arjun Mehta,Mumbai,India,Corporate,2021-03-15
+C002,Priya Sharma,Delhi,India,Consumer,2020-07-22
+C003,Rahul Verma,Bangalore,India,Corporate,2022-01-10
+C004,Sneha Patel,Hyderabad,India,SMB,2021-11-05
+C005,Vikram Singh,Chennai,India,Corporate,2020-04-18
+C006,Ananya Reddy,Pune,India,Consumer,2023-02-28
+C007,Karthik Nair,Kolkata,India,SMB,2021-08-14
+C008,Divya Iyer,Ahmedabad,India,Corporate,2022-06-30
+C009,Suresh Gupta,Jaipur,India,Consumer,2020-12-01
+C010,Meena Pillai,Surat,India,SMB,2023-05-20

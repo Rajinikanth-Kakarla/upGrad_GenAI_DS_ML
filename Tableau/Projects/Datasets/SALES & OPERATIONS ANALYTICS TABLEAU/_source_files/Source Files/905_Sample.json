@@ -1,0 +1,47 @@
+[
+  {
+    "Order ID": "ORD001",
+    "Customer Name": "John Doe",
+    "Product Category": "Furniture",
+    "Order Date": "2025-01-01",
+    "Sales": 500.50,
+    "Profit": 75.25,
+    "Region": "East"
+  },
+  {
+    "Order ID": "ORD002",
+    "Customer Name": "Jane Smith",
+    "Product Category": "Office Supplies",
+    "Order Date": "2025-01-02",
+    "Sales": 300.00,
+    "Profit": 45.00,
+    "Region": "West"
+  },
+  {
+    "Order ID": "ORD003",
+    "Customer Name": "Emily Johnson",
+    "Product Category": "Technology",
+    "Order Date": "2025-01-03",
+    "Sales": 1200.75,
+    "Profit": 200.50,
+    "Region": "South"
+  },
+  {
+    "Order ID": "ORD004",
+    "Customer Name": "Michael Brown",
+    "Product Category": "Furniture",
+    "Order Date": "2025-01-04",
+    "Sales": 750.20,
+    "Profit": 100.30,
+    "Region": "North"
+  },
+  {
+    "Order ID": "ORD005",
+    "Customer Name": "Sophia Wilson",
+    "Product Category": "Technology",
+    "Order Date": "2025-01-05",
+    "Sales": 950.00,
+    "Profit": 150.00,
+    "Region": "East"
+  }
+]

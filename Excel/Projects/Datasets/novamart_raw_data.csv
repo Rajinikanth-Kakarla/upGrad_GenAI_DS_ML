@@ -1,0 +1,124 @@
+Order ID,Date,Customer Name,Region,Category,Product Name,Quantity,Unit Price,Discount %,Sales Rep,Payment Mode
+1001,03-Jan-2024,Ravi Kumar,North,Electronics,Laptop,2,45000,10,Priya S,Cash
+1002,5/1/2024,SONIA MEHTA,South,clothing,T-Shirt,5,500,0,Arjun K,UPI
+1003,Jan 7 2024,ravi kumar,North,Electronics,Laptop,1,45000,5,priya s,cash
+1004,09-01-2024,Meena Iyer,East,Furniture,Chair,3,3200,,Divya R,Card
+1005,2024-01-10,Akash Singh,West,electronics,Mobile,4,15000,15,Rahul M,UPI
+1006,11-Jan-24,,North,Stationery,Notebook,10,80,0,Priya S,Cash
+1007,12/01/2024,Fatima Noor,South,Clothing,Jeans,2,1200,10,Arjun K,Card
+1008,14-01-2024,Meena iyer,East,FURNITURE,Chair,2,3200,5,divya r,Card
+1009,15-01-2024,Vikram Das,Central,Electronics,Tablet,1,25000,20,Suresh P,UPI
+1010,16/01/2024,Ankita Roy,West,Stationery,Pen Set,20,150,0,Rahul M,Cash
+1011,21-01-2024,Tarun Sethi,North,electronics,Tablet,8,25000,5,Priya S,cash
+1012,Jan 23 2024,Ravi Kumar,Central,Stationery,Notebook,15,80,25,Suresh P,UPI
+1013,12/01/2024,Lakshmi Venkat,East,FURNITURE,Chair,15,3200,,Divya R,Cash
+1014,03-Jan-24,Aryan Bose,South,ELECTRONICS,Headphones,9,3500,15,Arjun K,Card
+1015,15.01.2024,Kiran Rao,West,Furniture,Bookshelf,18,5000,5,Rahul M,card
+1016,11-Jan-2024,Fatima Noor,South,Stationery,Pen Set,15,150,0,Arjun K,UPI
+1017,17/01/2024,Vikram Das,West,Electronics,Laptop,4,45000,0,rahul m,Card
+1018,2024-01-01,Nikhil Joshi,North,FURNITURE,Bookshelf,11,5000,0,Priya S,UPI
+1019,27-01-2024,Nisha Bansal,Central,Clothing,Jeans,12,1200,0,Suresh P,Card
+1019,27-01-2024,Nisha Bansal,Central,Clothing,Jeans,12,1200,0,Suresh P,Card
+1020,Feb 08 2024,nisha bansal,North,Clothing,T-Shirt,3,500,15,Priya S,Cash
+1021,25/02/2024,Preethi Nair,South,FURNITURE,Desk,12,7500,,Arjun K,Card
+1022,02-Feb-24,Manish Tiwari,East,electronics,Mobile,9,15000,15,Divya R,Cash
+1022,02-Feb-24,Manish Tiwari,East,electronics,Mobile,9,15000,15,Divya R,Cash
+1023,14.02.2024,Lakshmi Venkat,West,Stationery,Folder,2,120,0,rahul m,Cash
+1024,28-Feb-2024,Manish Tiwari,North,Stationery,Folder,4,120,0,Priya S,Card
+1025,02/02/2024,Pooja Sharma,South,Stationery,Notebook,13,80,5,Arjun K,UPI
+1026,2024-02-19,Harish Reddy,Central,Electronics,Tablet,2,25000,0,Suresh P,Card
+1027,08-02-2024,Aditya Khanna,West,electronics,Mobile,19,15000,25,Rahul M,Cash
+1028,Feb 21 2024,Aditya Khanna,East,Stationery,Pen Set,3,150,0,divya r,UPI
+1028,27.03.2024,Sanjay Patel,East,ELECTRONICS,Laptop,11,45000,0,Divya R,Card
+1029,12/03/2024,Sunita Pillai,East,Clothing,Jacket,18,3000,5,Divya R,Card
+1030,24-Mar-24,Geeta Malhotra,Central,Clothing,Saree,10,2500,25,Suresh P,Cash
+1032,19-Mar-2024,Aryan Bose,Central,Clothing,Jacket,5,3000,0,Suresh P,UPI
+1033,28/03/2024,Ravi Kumar,West,clothing,Jeans,6,1200,0,Rahul M,UPI
+1034,2024-03-13,Pooja Sharma,North,Stationery,Notebook,7,80,15,Priya S,UPI
+1035,12-03-2024,,Central,Stationery,Folder,18,120,10,Suresh P,Cash
+1036,Mar 14 2024,sonia mehta,Central,Electronics,Headphones,19,3500,5,Suresh P,UPI
+1037,22/03/2024,Pooja Sharma,East,Furniture,Bookshelf,4,5000,5,Divya R,Card
+1038,06-Apr-24,Pooja Sharma,Central,Furniture,Desk,18,7500,0,Suresh P,UPI
+1039,26.04.2024,Meena Iyer,South,Electronics,Tablet,17,25000,,Arjun K,UPI
+1040,28-Apr-2024,Geeta Malhotra,North,Stationery,Pen Set,19,150,5,Priya S,Card
+1041,08/04/2024,Preethi Nair,South,STATIONERY,Notebook,18,80,5,Arjun K,Cash
+1042,2024-04-14,Nisha Bansal,Central,Stationery,Notebook,16,80,15,Suresh P,UPI
+1043,09-04-2024,Deepa Nair,East,Furniture,Bookshelf,3,5000,0,Divya R,Cash
+1044,Apr 13 2024,Pooja Sharma,Central,Electronics,Headphones,16,3500,0,Suresh P,UPI
+1045,8/04/2024,Ramesh Choudhary,,Stationery,Pen Set,1,150,10,Divya R,UPI
+1046,19-Apr-24,Sonia Mehta,North,Electronics,Headphones,5,3500,15,Priya S,Cash
+1047,27.05.2024,Deepa Nair,,Stationery,Notebook,18,80,0,Priya S,UPI
+1048,05-May-2024,Vikram Das,West,Electronics,Mobile,15,15000,5,Rahul M,UPI
+1049,19/05/2024,Geeta Malhotra,West,Stationery,Folder,7,120,0,Rahul M,Card
+1050,2024-05-02,Sunita Pillai,East,Stationery,Folder,12,120,0,Divya R,Card
+1050,2024-05-02,Sunita Pillai,East,Stationery,Folder,12,120,0,Divya R,Card
+1051,14-05-2024,Nikhil Joshi,South,Furniture,Bookshelf,18,5000,15,Arjun K,UPI
+1052,May 19 2024,Vikram Das,Central,Stationery,Pen Set,1,150,15,Suresh P,UPI
+1053,7/05/2024,Geeta Malhotra,North,Clothing,Jacket,16,3000,20,Priya S,cash
+1054,18-May-24,Geeta Malhotra,Central,Furniture,Desk,18,7500,10,Suresh P,UPI
+1055,07.05.2024,Pooja Sharma,South,Stationery,Pen Set,19,150,20,Arjun K,Card
+1056,02-Jun-2024,Ravi Kumar,Central,Furniture,Bookshelf,5,5000,15,Suresh P,Cash
+1057,13/06/2024,Pooja Sharma,West,ELECTRONICS,Laptop,5,45000,0,Rahul M,Card
+1058,2024-06-10,aditya khanna,Central,Stationery,Pen Set,19,150,25,Suresh P,Cash
+1058,9/06/2024,Nikhil Joshi,Central,Stationery,Pen Set,3,150,25,suresh p,Cash
+1058,9/06/2024,Nikhil Joshi,Central,Stationery,Pen Set,3,150,25,suresh p,Cash
+1059,14-06-2024,Geeta Malhotra,West,Stationery,Pen Set,2,150,5,rahul m,UPI
+1060,Jun 07 2024,Meena Iyer,West,electronics,Mobile,5,15000,5,Rahul M,Cash
+1062,19-Jun-24,Vikram Das,North,Clothing,Jacket,17,3000,15,Priya S,UPI
+1063,06.06.2024,Lakshmi Venkat,East,Stationery,Folder,16,120,5,Divya R,Card
+1064,01-Jun-2024,Aryan Bose,Central,Stationery,Pen Set,2,150,5,Suresh P,card
+1065,01/07/2024,Manish Tiwari,Central,Clothing,Jeans,10,1200,20,Suresh P,Cash
+1066,2024-07-10,Preethi Nair,Central,Furniture,Desk,16,7500,15,Suresh P,Cash
+1067,14-07-2024,Rekha Menon,East,Furniture,Chair,10,3200,5,Divya R,Card
+1068,Jul 11 2024,Kiran Rao,South,Clothing,Jacket,8,3000,10,Arjun K,Cash
+1069,2/07/2024,Preethi Nair,South,FURNITURE,Chair,15,3200,0,Arjun K,CARD
+1070,11-Jul-24,Aditya Khanna,Central,stationery,Pen Set,16,150,20,Suresh P,Cash
+1071,15.07.2024,Pooja Sharma,South,Furniture,Chair,2,3200,10,Arjun K,Cash
+1072,13-Jul-2024,Preethi Nair,Central,Clothing,Jacket,19,3000,0,Suresh P,Cash
+1073,12/07/2024,Pooja Sharma,Central,FURNITURE,Bookshelf,14,5000,5,Suresh P,UPI
+1074,2024-08-22,Tarun Sethi,West,Furniture,Chair,19,3200,0,Rahul M,Card
+1075,22-08-2024,rekha menon,South,Electronics,Laptop,10,45000,15,Arjun K,Cash
+1076,Aug 17 2024,Kiran Rao,East,Clothing,Saree,16,2500,5,divya r,Card
+1077,28/08/2024,Manish Tiwari,Central,FURNITURE,Chair,13,3200,0,Suresh P,UPI
+1078,20-Aug-24,Preethi Nair,Central,Furniture,Bookshelf,8,5000,0,Suresh P,Card
+1079,18.08.2024,Rekha Menon,South,Stationery,Pen Set,12,150,20,Arjun K,upi
+1079,20/08/2024,Ankita Roy,North,electronics,Tablet,8,25000,0,Priya S,Card
+1080,15-Aug-2024,Sunita Pillai,West,Clothing,Saree,4,2500,10,Rahul M,Card
+1082,2024-08-05,Ravi Kumar,Central,Furniture,Chair,4,3200,0,Suresh P,cash
+1083,15-09-2024,Sonia Mehta,East,Electronics,Headphones,17,3500,,Divya R,Card
+1084,Sep 14 2024,KIRAN RAO,North,Stationery,Folder,15,120,0,Priya S,Cash
+1085,20/09/2024,Preethi Nair,West,Electronics,Laptop,18,45000,5,Rahul M,UPI
+1086,05-Sep-24,Akash Singh,West,Electronics,Laptop,3,45000,0,Rahul M,UPI
+1087,25.09.2024,Akash Singh,West,Electronics,Tablet,20,25000,5,Rahul M,UPI
+1088,19-Sep-2024,,South,Stationery,Folder,20,120,25,Arjun K,Card
+1089,12/09/2024,Fatima Noor,North,Clothing,Jeans,19,1200,10,priya s,Cash
+1090,2024-09-11,Sonia Mehta,Central,Electronics,Laptop,5,45000,0,Suresh P,Card
+1091,14-09-2024,Ramesh Choudhary,North,Furniture,Bookshelf,19,5000,15,Priya S,card
+1092,Oct 04 2024,Lakshmi Venkat,North,Stationery,Folder,14,120,0,Priya S,Cash
+1093,15/10/2024,Geeta Malhotra,North,Furniture,Bookshelf,14,5000,25,Priya S,UPI
+1094,12-Oct-24,Lakshmi Venkat,North,Stationery,Notebook,8,80,10,Priya S,Card
+1094,2024-10-15,Fatima Noor,Central,Clothing,Saree,20,2500,15,Suresh P,Card
+1095,17.10.2024,Fatima Noor,South,Furniture,Desk,5,7500,5,Arjun K,Cash
+1096,19-Oct-2024,Sunita Pillai,Central,Stationery,Folder,19,120,25,Suresh P,UPI
+1097,15/10/2024,Sunita Pillai,West,Electronics,Laptop,12,45000,5,Rahul M,Cash
+1099,15-10-2024,Nikhil Joshi,Central,Clothing,Saree,12,2500,5,suresh p,UPI
+1100,Oct 09 2024,Fatima Noor,Central,Clothing,Saree,3,2500,25,Suresh P,Card
+1101,21/11/2024,Ravi Kumar,East,Clothing,T-Shirt,14,500,20,Divya R,UPI
+1102,28-Nov-24,Lakshmi Venkat,North,ELECTRONICS,Tablet,20,25000,,Priya S,Card
+1102,28-Nov-24,Lakshmi Venkat,North,ELECTRONICS,Tablet,20,25000,,Priya S,Card
+1103,15.11.2024,Deepa Nair,Central,Furniture,Bookshelf,15,5000,5,Suresh P,Card
+1104,10-Nov-2024,Sanjay Patel,West,STATIONERY,Notebook,7,80,25,Rahul M,Cash
+1105,15/11/2024,Aryan Bose,Central,Clothing,Jacket,3,3000,5,Suresh P,UPI
+1106,2024-11-04,Geeta Malhotra,East,Clothing,Jeans,2,1200,,Divya R,UPI
+1107,24-11-2024,Akash Singh,,STATIONERY,Notebook,10,80,5,Suresh P,UPI
+1108,Nov 08 2024,Deepa Nair,South,Furniture,Desk,1,7500,25,Arjun K,UPI
+1109,17/11/2024,Lakshmi Venkat,Central,Electronics,Headphones,16,3500,0,suresh p,Card
+1110,24-Dec-24,Sunita Pillai,East,clothing,T-Shirt,12,500,,Divya R,UPI
+1111,10.12.2024,Swati Gupta,South,Electronics,Mobile,2,15000,10,Arjun K,UPI
+1112,09-Dec-2024,Kiran Rao,North,Furniture,Desk,13,7500,15,Priya S,UPI
+1113,20/12/2024,Ramesh Choudhary,South,Furniture,Desk,4,7500,0,Arjun K,UPI
+1114,2024-12-20,,West,Furniture,Bookshelf,2,5000,0,Rahul M,Card
+1115,05-12-2024,Sonia Mehta,North,Clothing,Saree,12,2500,10,Priya S,Card
+1116,Dec 21 2024,Swati Gupta,East,Clothing,T-Shirt,1,500,0,Divya R,UPI
+1117,16/12/2024,geeta malhotra,South,Electronics,Mobile,3,15000,,Arjun K,Cash
+1118,28-Dec-24,Ankita Roy,South,Clothing,Saree,17,2500,5,Arjun K,Cash

@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SQL Practice Arena v2 — Interview Prep Edition</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/sql-hint.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--sidebar:#0d1117;--card:#161b22;--card2:#1c2230;
+  --border:#21262d;--border2:#30363d;
+  --blue:#58a6ff;--green:#3fb950;--red:#f85149;--yellow:#e3b341;--purple:#bc8cff;--orange:#ffa657;
+  --text:#e6edf3;--muted:#8b949e;--muted2:#656d76;
+  --basic:#3fb950;--inter:#58a6ff;--iadv:#ffa657;--adv:#f85149;
+}
+html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+body{overflow:hidden}
+/* === LAYOUT === */
+#app{display:flex;height:100vh;min-height:600px}
+#sidebar{width:300px;min-width:300px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+#sidebar-header{padding:16px;border-bottom:1px solid var(--border);flex-shrink:0}
+#sidebar-header h1{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+#sidebar-header p{font-size:11px;color:var(--muted);margin-top:3px}
+#sidebar-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.stat-chip{background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:6px 8px;text-align:center}
+.stat-chip .n{font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.stat-chip .l{font-size:10px;color:var(--muted);margin-top:1px}
+#sidebar-filter{padding:8px 12px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;gap:4px;flex-wrap:wrap}
+.filter-btn{padding:3px 8px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:10.5px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.filter-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.filter-btn:hover:not(.active){color:var(--text);border-color:var(--muted)}
+#progress-bar{height:3px;background:var(--border);position:relative;flex-shrink:0}
+#progress-fill{height:100%;background:linear-gradient(90deg,var(--basic),var(--inter),var(--iadv),var(--adv));width:0%;transition:width .4s}
+#q-list{flex:1;overflow-y:auto;padding:8px 0}
+#q-list::-webkit-scrollbar{width:6px}
+#q-list::-webkit-scrollbar-track{background:transparent}
+#q-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.q-group-label{padding:10px 16px 4px;font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;gap:6px}
+.q-group-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.q-item{display:flex;align-items:center;gap:10px;padding:8px 16px;cursor:pointer;transition:background .1s;border-left:3px solid transparent}
+.q-item:hover{background:var(--card)}
+.q-item.active{background:var(--card2);border-left-color:var(--blue)}
+.q-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted2);width:26px;flex-shrink:0}
+.q-title-text{flex:1;font-size:12px;color:var(--text);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.q-dot.basic{background:var(--basic)}
+.q-dot.intermediate{background:var(--inter)}
+.q-dot.intermediate-advanced{background:var(--iadv)}
+.q-dot.advanced{background:var(--adv)}
+.q-check{font-size:12px;color:var(--green)}
+/* === MAIN === */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);min-width:0}
+#q-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap}
+#q-title{font-size:16px;font-weight:700;color:var(--text)}
+.diff-badge{padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.diff-badge.basic{background:rgba(63,185,80,.15);color:var(--basic);border:1px solid rgba(63,185,80,.3)}
+.diff-badge.intermediate{background:rgba(88,166,255,.15);color:var(--inter);border:1px solid rgba(88,166,255,.3)}
+.diff-badge.intermediate-advanced{background:rgba(255,166,87,.15);color:var(--iadv);border:1px solid rgba(255,166,87,.3)}
+.diff-badge.advanced{background:rgba(248,81,73,.15);color:var(--adv);border:1px solid rgba(248,81,73,.3)}
+.topic-badge{padding:2px 8px;border-radius:4px;font-size:11px;background:var(--card);border:1px solid var(--border2);color:var(--muted);margin-left:auto;white-space:nowrap}
+#q-body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+#q-body::-webkit-scrollbar{width:6px}
+#q-body::-webkit-scrollbar-track{background:transparent}
+#q-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+/* === CARDS === */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.panel-head{padding:8px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--card2)}
+.panel-head span{font-size:12px;font-weight:600;color:var(--muted)}
+.panel-head .icon{font-size:14px}
+.panel-body{padding:14px}
+/* === DESCRIPTION === */
+#q-desc{font-size:13.5px;line-height:1.65;color:var(--text);padding:16px 18px;background:var(--card);border:1px solid var(--border);border-radius:8px}
+#q-desc strong{color:var(--blue)}
+#q-desc code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--card2);color:var(--orange);padding:1px 5px;border-radius:3px;border:1px solid var(--border2)}
+#q-desc .scenario{display:block;color:var(--muted);font-style:italic;margin-bottom:8px;font-size:12.5px}
+/* === TABLES SECTION === */
+#tables-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:1100px){#tables-row{grid-template-columns:1fr}}
+.table-scroll{overflow-x:auto;max-height:260px;overflow-y:auto}
+.table-scroll::-webkit-scrollbar{height:6px;width:6px}
+.table-scroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.sql-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:11px}
+.sql-table th{background:#1a2236;color:var(--blue);padding:6px 10px;text-align:left;white-space:nowrap;border-bottom:2px solid var(--border2);position:sticky;top:0}
+.sql-table td{padding:5px 10px;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap}
+.sql-table tr:last-child td{border-bottom:none}
+.sql-table tr:hover td{background:rgba(88,166,255,.05)}
+.null-val{color:var(--muted2);font-style:italic}
+.tbl-name{font-size:11px;font-weight:700;color:var(--blue);margin-bottom:6px;font-family:'JetBrains Mono',monospace}
+.tbl-name:not(:first-child){margin-top:14px}
+/* === EDITOR - RESIZABLE === */
+.editor-wrap{position:relative;resize:vertical;overflow:auto;min-height:160px;max-height:700px;height:200px;border-bottom:1px solid var(--border)}
+.editor-wrap .CodeMirror{height:100% !important}
+.CodeMirror{font-family:'JetBrains Mono',monospace!important;font-size:13.5px;line-height:1.6;background:#0d1117!important;color:#e6edf3!important;border-radius:0;border:none}
+.CodeMirror-scroll{padding:10px 0}
+.CodeMirror-gutters{background:#0d1117!important;border-right:1px solid var(--border)!important}
+.CodeMirror-linenumber{color:var(--muted2)!important}
+.CodeMirror-cursor{border-left-color:var(--blue)!important}
+.CodeMirror-matchingbracket{color:var(--yellow)!important;background:rgba(227,179,65,.15)}
+/* CodeMirror SQL syntax highlighting */
+.cm-keyword{color:#ff7b72!important}
+.cm-string{color:#a5d6ff!important}
+.cm-number{color:#79c0ff!important}
+.cm-comment{color:#8b949e!important;font-style:italic}
+.cm-operator{color:#ff7b72!important}
+.cm-builtin{color:#ffa657!important}
+.resize-hint{text-align:center;font-size:10px;color:var(--muted2);padding:4px;background:var(--card2);border-bottom:1px solid var(--border);user-select:none}
+/* === BUTTONS === */
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px}
+.btn{padding:8px 14px;border-radius:6px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-run{background:var(--blue);color:#fff}
+.btn-run:hover{background:#79b8ff}
+.btn-hint{background:var(--card2);border:1px solid var(--border2);color:var(--yellow)}
+.btn-hint:hover{background:rgba(227,179,65,.1)}
+.btn-hint:disabled{opacity:.5;cursor:not-allowed;color:var(--muted2)}
+.btn-hint:disabled:hover{background:var(--card2)}
+.btn-solution{background:var(--card2);border:1px solid var(--border2);color:var(--purple)}
+.btn-solution:hover{background:rgba(188,140,255,.1)}
+.btn-reset{background:var(--card2);border:1px solid var(--border2);color:var(--muted)}
+.btn-reset:hover{color:var(--text)}
+.btn-nav{background:var(--card2);border:1px solid var(--border2);color:var(--muted)}
+.btn-nav:hover:not(:disabled){color:var(--text);background:var(--card)}
+.btn-nav:disabled{opacity:.4;cursor:not-allowed}
+/* === RESULT === */
+#result-panel{display:none}
+.result-banner{padding:10px 14px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;border-radius:6px;margin-bottom:10px}
+.result-banner.pass{background:rgba(63,185,80,.12);border:1px solid rgba(63,185,80,.3);color:var(--green)}
+.result-banner.fail{background:rgba(248,81,73,.12);border:1px solid rgba(248,81,73,.3);color:var(--red)}
+.result-banner.error{background:rgba(227,179,65,.1);border:1px solid rgba(227,179,65,.3);color:var(--yellow)}
+.error-msg{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red);padding:10px 14px;background:rgba(248,81,73,.07);border:1px solid rgba(248,81,73,.2);border-radius:6px;white-space:pre-wrap}
+/* === HINT & SOLUTION REVEAL === */
+.reveal-box{border-radius:8px;overflow:hidden}
+.reveal-box.hint-box{border:1px solid rgba(227,179,65,.3);background:rgba(227,179,65,.05)}
+.reveal-box.hint2-box{border:1px solid rgba(255,166,87,.3);background:rgba(255,166,87,.05)}
+.reveal-box.solution-box{border:1px solid rgba(188,140,255,.3);background:rgba(188,140,255,.05)}
+.reveal-box .reveal-head{padding:10px 14px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;letter-spacing:.3px}
+.hint-box .reveal-head{color:var(--yellow)}
+.hint2-box .reveal-head{color:var(--orange)}
+.solution-box .reveal-head{color:var(--purple)}
+.reveal-box .reveal-body{padding:4px 14px 12px;font-size:13px;line-height:1.6;color:var(--text)}
+.reveal-body code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--card2);color:var(--orange);padding:1px 5px;border-radius:3px}
+.solution-box .reveal-body{font-family:'JetBrains Mono',monospace;font-size:12px;color:#a5d6ff;white-space:pre-wrap;padding:12px 14px}
+/* === LOADING === */
+#loading{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:999}
+#loading h2{font-size:18px;color:var(--text)}
+#loading p{color:var(--muted);font-size:13px}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* === WELCOME === */
+#welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:40px}
+#welcome h2{font-size:26px;font-weight:700;color:var(--text)}
+#welcome p{color:var(--muted);font-size:14px;max-width:520px;line-height:1.6}
+.welcome-stats{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+.ws{text-align:center;min-width:90px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.ws .wn{font-size:26px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.ws .wl{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+.wn.g{color:var(--basic)}.wn.b{color:var(--inter)}.wn.o{color:var(--iadv)}.wn.r{color:var(--adv)}
+.welcome-hint{color:var(--muted);font-size:12px;margin-top:8px;font-style:italic}
+/* === RESPONSIVE === */
+@media(max-width:768px){
+  #app{flex-direction:column;height:auto;min-height:100vh}
+  body{overflow:auto}
+  #sidebar{width:100%;min-width:0;max-height:320px;border-right:none;border-bottom:1px solid var(--border)}
+  #main{height:auto;min-height:500px}
+}
+/* Scrollbar globally for tables etc */
+.table-scroll::-webkit-scrollbar{width:6px;height:6px}
+.table-scroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.table-scroll::-webkit-scrollbar-thumb:hover{background:var(--muted2)}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <h2>Initialising SQL Engine</h2>
+  <p>Loading sql.js WebAssembly runtime — this takes just a moment…</p>
+</div>
+
+<div id="app" style="display:none">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div id="sidebar-header">
+      <h1>⚡ SQL Practice Arena</h1>
+      <p>Interview Prep Edition • 100 Questions</p>
+    </div>
+    <div id="sidebar-stats">
+      <div class="stat-chip"><div class="n" id="stat-solved">0</div><div class="l">Solved</div></div>
+      <div class="stat-chip"><div class="n" style="color:var(--basic)">20</div><div class="l">Basic</div></div>
+      <div class="stat-chip"><div class="n" style="color:var(--inter)">40</div><div class="l">Inter</div></div>
+      <div class="stat-chip"><div class="n" style="color:var(--iadv)">20</div><div class="l">Int-Adv</div></div>
+      <div class="stat-chip" style="grid-column:span 2"><div class="n" style="color:var(--adv)">20</div><div class="l">Advanced</div></div>
+    </div>
+    <div id="sidebar-filter">
+      <button class="filter-btn active" onclick="setFilter(event,'all')">All</button>
+      <button class="filter-btn" onclick="setFilter(event,'basic')">Basic</button>
+      <button class="filter-btn" onclick="setFilter(event,'intermediate')">Inter</button>
+      <button class="filter-btn" onclick="setFilter(event,'intermediate-advanced')">Int-Adv</button>
+      <button class="filter-btn" onclick="setFilter(event,'advanced')">Adv</button>
+    </div>
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+    <div id="q-list"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="welcome">
+      <h2>👋 Welcome, future Data Analyst</h2>
+      <p>This is a structured 100-question gauntlet, designed to take you from SQL fundamentals to confidently cracking interview rounds at companies like Instacart, Amazon, and McKinsey. Difficulty ramps up gradually — trust the process.</p>
+      <div class="welcome-stats">
+        <div class="ws"><div class="wn g">20</div><div class="wl">Basic</div></div>
+        <div class="ws"><div class="wn b">40</div><div class="wl">Intermediate</div></div>
+        <div class="ws"><div class="wn o">20</div><div class="wl">Int-Advanced</div></div>
+        <div class="ws"><div class="wn r">20</div><div class="wl">Advanced</div></div>
+      </div>
+      <p class="welcome-hint">👈 Pick a question from the sidebar to begin. Solve in order for the best learning curve.</p>
+    </div>
+
+    <div id="q-view" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+      <div id="q-header">
+        <span id="q-title"></span>
+        <span id="q-diff" class="diff-badge"></span>
+        <span id="q-topic" class="topic-badge"></span>
+      </div>
+
+      <div id="q-body">
+        <!-- Description -->
+        <div id="q-desc"></div>
+
+        <!-- Input + Expected Output Tables -->
+        <div id="tables-row">
+          <div class="panel" id="input-tables-panel">
+            <div class="panel-head"><span class="icon">📋</span><span id="input-table-label">Input Table</span></div>
+            <div class="panel-body" id="input-tables-body"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><span class="icon">✅</span><span>Expected Output</span></div>
+            <div class="panel-body" id="expected-body"></div>
+          </div>
+        </div>
+
+        <!-- Editor -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="icon">✏️</span>
+            <span>Write Your Query</span>
+            <span style="margin-left:auto;font-size:10.5px;color:var(--muted2)">↕ Drag bottom edge to resize • Ctrl+Enter to run</span>
+          </div>
+          <div class="editor-wrap"><textarea id="editor"></textarea></div>
+          <div class="btn-row">
+            <button class="btn btn-run" onclick="runUserQuery()">▶ Run Query</button>
+            <button class="btn btn-hint" id="btn-hint1" onclick="showHint1()">💡 Hint 1</button>
+            <button class="btn btn-hint" id="btn-hint2" onclick="showHint2()" disabled>💡 Hint 2</button>
+            <button class="btn btn-solution" onclick="showSolution()">🔑 Solution</button>
+            <button class="btn btn-reset" onclick="resetEditor()">↺ Reset</button>
+            <div style="flex:1"></div>
+            <button class="btn btn-nav" id="btn-prev" onclick="navigateQuestion(-1)">← Prev</button>
+            <button class="btn btn-nav" id="btn-next" onclick="navigateQuestion(1)">Next →</button>
+          </div>
+        </div>
+
+        <!-- Hint 1 -->
+        <div id="hint1-panel" style="display:none" class="reveal-box hint-box">
+          <div class="reveal-head">💡 HINT 1 — CONCEPTUAL NUDGE</div>
+          <div class="reveal-body" id="hint1-body"></div>
+        </div>
+
+        <!-- Hint 2 -->
+        <div id="hint2-panel" style="display:none" class="reveal-box hint2-box">
+          <div class="reveal-head">💡 HINT 2 — CONCRETE SYNTAX</div>
+          <div class="reveal-body" id="hint2-body"></div>
+        </div>
+
+        <!-- Solution -->
+        <div id="solution-panel" style="display:none" class="reveal-box solution-box">
+          <div class="reveal-head">🔑 REFERENCE SOLUTION (try yours first!)</div>
+          <div class="reveal-body" id="solution-body"></div>
+        </div>
+
+        <!-- Result -->
+        <div id="result-panel" class="panel">
+          <div class="panel-head"><span class="icon">🔍</span><span>Your Query Output</span></div>
+          <div class="panel-body">
+            <div id="result-banner"></div>
+            <div id="result-body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATABASE SETUP SQL
+// ============================================================
+const SETUP_SQL = `
+CREATE TABLE employees (
+  emp_id INTEGER, name TEXT, department TEXT,
+  salary INTEGER, hire_year INTEGER, city TEXT, manager_id INTEGER
+);
+INSERT INTO employees VALUES
+(1,'Alice Johnson','Engineering',95000,2019,'New York',NULL),
+(2,'Bob Smith','Marketing',72000,2020,'Chicago',1),
+(3,'Carol White','Engineering',88000,2018,'New York',1),
+(4,'David Brown','HR',65000,2021,'Chicago',1),
+(5,'Eva Martinez','Marketing',78000,2019,'Los Angeles',2),
+(6,'Frank Lee','Engineering',102000,2017,'San Francisco',1),
+(7,'Grace Kim','HR',61000,2022,'New York',4),
+(8,'Henry Davis','Sales',85000,2020,'Chicago',1),
+(9,'Irene Chen','Sales',91000,2019,'Los Angeles',1),
+(10,'Jack Wilson','Marketing',69000,2021,'San Francisco',2),
+(11,'Karen Taylor','Engineering',97000,2018,'New York',1),
+(12,'Leo Anderson','HR',NULL,2023,'Chicago',4);
+
+CREATE TABLE products (
+  product_id INTEGER, product_name TEXT, category TEXT,
+  price REAL, cost REAL, stock INTEGER
+);
+INSERT INTO products VALUES
+(1,'Laptop Pro','Electronics',1299.99,800.00,45),
+(2,'Wireless Mouse','Electronics',29.99,12.00,150),
+(3,'Office Chair','Furniture',449.99,200.00,30),
+(4,'Standing Desk','Furniture',699.99,350.00,20),
+(5,'Notebook Set','Stationery',15.99,5.00,500),
+(6,'Pen Pack','Stationery',8.99,2.00,NULL),
+(7,'Monitor 4K','Electronics',549.99,280.00,60),
+(8,'Keyboard','Electronics',89.99,40.00,120),
+(9,'Bookshelf','Furniture',199.99,90.00,25),
+(10,'Whiteboard','Stationery',79.99,30.00,NULL);
+
+CREATE TABLE customers (
+  customer_id INTEGER, name TEXT, city TEXT,
+  age INTEGER, tier TEXT, total_spent REAL
+);
+INSERT INTO customers VALUES
+(1,'Priya Sharma','Mumbai',28,'Gold',15200.50),
+(2,'Rahul Gupta','Delhi',35,'Silver',8900.00),
+(3,'Anita Patel','Bangalore',42,'Platinum',32000.75),
+(4,'Suresh Kumar','Chennai',31,'Bronze',2100.00),
+(5,'Meera Nair','Mumbai',27,'Silver',7500.00),
+(6,'Vijay Shah','Pune',38,'Gold',18900.00),
+(7,'Deepa Iyer','Bangalore',45,'Platinum',41000.00),
+(8,'Amit Joshi','Delhi',29,'Bronze',1800.50),
+(9,'Kavita Singh','Mumbai',33,'Gold',22000.00),
+(10,'Ravi Reddy','Hyderabad',41,'Silver',9800.00),
+(11,'Sunita Verma','Pune',36,'Bronze',NULL),
+(12,'Nikhil Mehta','Chennai',24,'Bronze',3200.00);
+
+CREATE TABLE sales (
+  sale_id INTEGER, rep TEXT, region TEXT,
+  product TEXT, revenue REAL, quantity INTEGER,
+  quarter TEXT, year INTEGER
+);
+INSERT INTO sales VALUES
+(1,'Ravi','North','Laptop Pro',12999.90,10,'Q1',2024),
+(2,'Priya','South','Wireless Mouse',899.70,30,'Q1',2024),
+(3,'Arun','East','Office Chair',4499.90,10,'Q2',2024),
+(4,'Meera','West','Laptop Pro',25999.80,20,'Q2',2024),
+(5,'Ravi','North','Monitor 4K',5499.90,10,'Q3',2024),
+(6,'Priya','South','Keyboard',1799.80,20,'Q3',2024),
+(7,'Arun','East','Laptop Pro',6499.95,5,'Q4',2024),
+(8,'Meera','West','Office Chair',8999.80,20,'Q4',2024),
+(9,'Ravi','North','Notebook Set',319.80,20,'Q1',2024),
+(10,'Deepak','South','Standing Desk',6999.90,10,'Q2',2024),
+(11,'Arun','East','Monitor 4K',10999.80,20,'Q3',2024),
+(12,'Deepak','South','Keyboard',2699.70,30,'Q4',2024),
+(13,'Meera','West','Wireless Mouse',449.85,15,'Q1',2024),
+(14,'Ravi','North','Standing Desk',3499.95,5,'Q2',2024),
+(15,'Priya','South','Laptop Pro',19499.85,15,'Q3',2024);
+
+CREATE TABLE departments (
+  dept_id INTEGER, dept_name TEXT, location TEXT,
+  budget INTEGER, head_emp_id INTEGER
+);
+INSERT INTO departments VALUES
+(1,'Engineering','New York',2500000,1),
+(2,'Marketing','Chicago',1200000,2),
+(3,'HR','Chicago',600000,4),
+(4,'Sales','Los Angeles',1800000,9),
+(5,'Finance','New York',800000,NULL);
+
+CREATE TABLE orders (
+  order_id INTEGER, customer_id INTEGER, order_date TEXT,
+  total_amount REAL, status TEXT, payment_method TEXT
+);
+INSERT INTO orders VALUES
+(1001,3,'2023-10-15',2500.00,'Delivered','Credit Card'),
+(1002,1,'2023-11-05',1800.00,'Delivered','UPI'),
+(1003,6,'2023-11-20',3200.00,'Delivered','Credit Card'),
+(1004,3,'2023-12-01',4100.00,'Delivered','Credit Card'),
+(1005,7,'2023-12-15',5500.00,'Delivered','Net Banking'),
+(1006,1,'2024-01-10',2200.00,'Delivered','UPI'),
+(1007,9,'2024-01-18',3800.00,'Delivered','Credit Card'),
+(1008,2,'2024-02-05',1500.00,'Delivered','COD'),
+(1009,5,'2024-02-14',2100.00,'Delivered','UPI'),
+(1010,6,'2024-02-28',1900.00,'Cancelled','Credit Card'),
+(1011,3,'2024-03-12',3600.00,'Delivered','Credit Card'),
+(1012,7,'2024-03-25',4200.00,'Delivered','Net Banking'),
+(1013,1,'2024-04-08',2800.00,'Delivered','UPI'),
+(1014,9,'2024-04-20',3100.00,'Shipped','Credit Card'),
+(1015,8,'2024-05-03',950.00,'Delivered','COD'),
+(1016,4,'2024-05-17',780.00,'Delivered','UPI'),
+(1017,10,'2024-06-02',2400.00,'Delivered','Net Banking'),
+(1018,3,'2024-06-15',5200.00,'Delivered','Credit Card'),
+(1019,12,'2024-07-04',1100.00,'Delivered','COD'),
+(1020,6,'2024-07-22',3400.00,'Delivered','Credit Card'),
+(1021,1,'2024-08-10',2600.00,'Delivered','UPI'),
+(1022,7,'2024-09-05',4800.00,'Delivered','Net Banking'),
+(1023,9,'2024-09-18',3300.00,'Pending','Credit Card'),
+(1024,2,'2024-10-12',1700.00,'Delivered','COD'),
+(1025,5,'2024-11-20',2050.00,'Delivered','UPI');
+
+CREATE TABLE order_items (
+  order_item_id INTEGER, order_id INTEGER, product_id INTEGER,
+  quantity INTEGER, unit_price REAL, discount_pct REAL
+);
+INSERT INTO order_items VALUES
+(1,1001,1,1,1299.99,0),(2,1001,7,2,549.99,5),
+(3,1002,4,2,699.99,10),(4,1002,5,5,15.99,0),(5,1002,6,10,8.99,0),
+(6,1003,1,2,1299.99,5),(7,1003,8,3,89.99,0),
+(8,1004,1,3,1299.99,0),(9,1004,8,2,89.99,0),
+(10,1005,3,5,449.99,10),(11,1005,4,3,699.99,0),(12,1005,9,2,199.99,5),
+(13,1006,7,3,549.99,0),(14,1006,2,5,29.99,0),
+(15,1007,1,2,1299.99,0),(16,1007,4,1,699.99,0),(17,1007,3,1,449.99,0),
+(18,1008,3,3,449.99,10),(19,1008,5,10,15.99,0),
+(20,1009,4,2,699.99,5),(21,1009,8,3,89.99,0),
+(22,1010,1,1,1299.99,0),(23,1010,7,1,549.99,0),
+(24,1011,1,2,1299.99,5),(25,1011,3,2,449.99,0),
+(26,1012,1,3,1299.99,10),(27,1012,4,1,699.99,0),
+(28,1013,4,2,699.99,0),(29,1013,7,2,549.99,0),(30,1013,8,3,89.99,0),
+(31,1014,1,2,1299.99,0),(32,1014,9,2,199.99,0),
+(33,1015,3,2,449.99,0),(34,1015,5,3,15.99,0),
+(35,1016,7,1,549.99,0),(36,1016,8,2,89.99,0),
+(37,1017,4,2,699.99,5),(38,1017,9,4,199.99,0),
+(39,1018,1,3,1299.99,5),(40,1018,4,1,699.99,0),(41,1018,7,1,549.99,0),
+(42,1019,3,2,449.99,0),(43,1019,2,5,29.99,0),
+(44,1020,1,2,1299.99,0),(45,1020,8,5,89.99,0),
+(46,1021,1,2,1299.99,0),(47,1021,2,2,29.99,0),
+(48,1022,1,3,1299.99,5),(49,1022,4,1,699.99,0),(50,1022,3,1,449.99,0),
+(51,1023,1,2,1299.99,0),(52,1023,8,3,89.99,0),
+(53,1024,3,3,449.99,5),(54,1024,6,20,8.99,0),
+(55,1025,4,2,699.99,5),(56,1025,9,2,199.99,0);
+`;
+
+// ============================================================
+// QUESTIONS ARRAY — 100 CAREFULLY GRADED QUESTIONS
+// Each question has: hint1 (conceptual nudge), hint2 (concrete syntax), solution.
+// Philosophy: Hint 1 tells you WHAT to think about; Hint 2 tells you HOW.
+// ============================================================
+const QUESTIONS = [
+
+// =========================================================
+// BASIC (1-20) — SELECT, WHERE, BETWEEN, IN, LIKE, ORDER BY
+// =========================================================
+
+{id:1,title:"Pull Every Row from Employees",difficulty:"basic",topic:"SQL SELECT",
+description:"<span class='scenario'>Scenario: The HR team is running an annual headcount review and needs the raw employee file.</span>Retrieve <strong>every column and every row</strong> from the <code>employees</code> table.",
+tables:["employees"],
+hint1:"Think about what it means to 'retrieve everything' — in SQL that's the most basic building block. No filters, no sorting, no transformation.",
+hint2:"Use the wildcard <code>*</code> to select all columns: <code>SELECT * FROM table_name;</code>",
+solution:"SELECT * FROM employees;",ordered:false},
+
+{id:2,title:"Payroll Column Slim Down",difficulty:"basic",topic:"SQL SELECT",
+description:"<span class='scenario'>Scenario: Payroll doesn't need hire year or manager info — just names and salaries.</span>Retrieve <strong>only the <code>name</code> and <code>salary</code></strong> columns from the <code>employees</code> table.",
+tables:["employees"],
+hint1:"When you only need specific columns, list them explicitly instead of using <code>*</code>. This is faster and clearer for downstream readers.",
+hint2:"List the exact column names separated by a comma right after SELECT: <code>SELECT col1, col2 FROM ...</code>",
+solution:"SELECT name, salary FROM employees;",ordered:false},
+
+{id:3,title:"Rename a Column on the Fly",difficulty:"basic",topic:"SQL SELECT",
+description:"<span class='scenario'>Scenario: The downstream payroll system expects a column called <code>annual_pay</code>, not <code>salary</code>.</span>Select employee <code>name</code> and <code>salary</code>, <strong>but alias <code>salary</code> as <code>annual_pay</code></strong> so the output column matches the downstream schema.",
+tables:["employees"],
+hint1:"Column aliases let you rename a column in the output without touching the underlying table. Handy for making output readable or matching a spec.",
+hint2:"Use the <code>AS</code> keyword: <code>salary AS annual_pay</code>. The <code>AS</code> itself is optional but recommended for readability.",
+solution:"SELECT name, salary AS annual_pay FROM employees;",ordered:false},
+
+{id:4,title:"Compute Per-Unit Profit",difficulty:"basic",topic:"SQL SELECT",
+description:"<span class='scenario'>Scenario: Finance is evaluating pricing strategy and wants per-unit profit on every SKU.</span>Compute the <strong>profit per unit</strong> for each product (price minus cost). Show <code>product_name</code> and the computed column as <code>unit_profit</code>.",
+tables:["products"],
+hint1:"SQL lets you compute new columns directly in the SELECT clause using arithmetic — you don't need to modify the underlying table.",
+hint2:"Subtract <code>cost</code> from <code>price</code> in the SELECT list and alias it: <code>price - cost AS unit_profit</code>.",
+solution:"SELECT product_name, price - cost AS unit_profit FROM products;",ordered:false},
+
+{id:5,title:"Engineering Team Roster",difficulty:"basic",topic:"SQL WHERE",
+description:"<span class='scenario'>Scenario: The new Engineering VP wants a full roster of their team on day one.</span><strong>Find all employees in the Engineering department.</strong> Return all columns.",
+tables:["employees"],
+hint1:"When you want a subset of rows (not all of them), SQL needs a filter condition. This is the row-level gatekeeper.",
+hint2:"Add <code>WHERE department = 'Engineering'</code>. Remember: single quotes around text values, and SQLite string comparisons are case-sensitive by default.",
+solution:"SELECT * FROM employees WHERE department = 'Engineering';",ordered:false},
+
+{id:6,title:"High-Earners Shortlist",difficulty:"basic",topic:"SQL WHERE",
+description:"<span class='scenario'>Scenario: The compensation committee is reviewing anyone making more than ₹80k for a bonus cycle.</span><strong>Find all employees with a salary strictly greater than 80,000.</strong> Show <code>name</code> and <code>salary</code>.",
+tables:["employees"],
+hint1:"Numeric comparisons in SQL use the familiar operators: <code>></code>, <code><</code>, <code>>=</code>, <code><=</code>, <code>=</code>, <code>!=</code>.",
+hint2:"Use <code>WHERE salary > 80000</code>. No quotes around numeric values — quotes are only for text.",
+solution:"SELECT name, salary FROM employees WHERE salary > 80000;",ordered:false},
+
+{id:7,title:"Mumbai Customer List",difficulty:"basic",topic:"SQL WHERE",
+description:"<span class='scenario'>Scenario: The Mumbai regional head is hosting a customer appreciation event and needs the local customer list.</span><strong>Find all customers located in Mumbai.</strong> Return all columns.",
+tables:["customers"],
+hint1:"The filter pattern for text is the same as for numbers, but text values must be wrapped in single quotes and match exactly (case-sensitive).",
+hint2:"Apply a <code>WHERE city = 'Mumbai'</code> clause. Capitalise the M — spelling must match the data.",
+solution:"SELECT * FROM customers WHERE city = 'Mumbai';",ordered:false},
+
+{id:8,title:"Senior Engineers for Leadership Track",difficulty:"basic",topic:"AND, OR, NOT",
+description:"<span class='scenario'>Scenario: HR is shortlisting candidates for a senior engineering leadership programme — only engineers earning above ₹90k qualify.</span><strong>Find employees in the Engineering department who earn more than 90,000.</strong> Show <code>name</code>, <code>department</code>, and <code>salary</code>.",
+tables:["employees"],
+hint1:"When a row must satisfy multiple conditions <em>simultaneously</em>, that's a logical AND relationship — think of it as an intersection filter.",
+hint2:"Combine two WHERE conditions with <code>AND</code>: one for department, one for salary. Each condition is written independently.",
+solution:"SELECT name, department, salary FROM employees WHERE department = 'Engineering' AND salary > 90000;",ordered:false},
+
+{id:9,title:"People-Facing Roles",difficulty:"basic",topic:"AND, OR, NOT",
+description:"<span class='scenario'>Scenario: The new benefits programme is being piloted on staff in 'people-facing' departments: HR and Sales.</span><strong>Find all employees in either HR or Sales.</strong> Show <code>name</code> and <code>department</code>.",
+tables:["employees"],
+hint1:"When a row qualifies if <em>any one</em> of several conditions is met, that's a logical OR — a union of filters.",
+hint2:"Use <code>OR</code> between two department checks: <code>department = 'HR' OR department = 'Sales'</code>.",
+solution:"SELECT name, department FROM employees WHERE department = 'HR' OR department = 'Sales';",ordered:false},
+
+{id:10,title:"Everything Except Electronics",difficulty:"basic",topic:"AND, OR, NOT",
+description:"<span class='scenario'>Scenario: An internal audit is reviewing the non-electronics catalogue separately.</span><strong>Find all products that are NOT in the Electronics category.</strong> Show <code>product_name</code> and <code>category</code>.",
+tables:["products"],
+hint1:"SQL gives you two ways to express 'not equal' — one is an operator, the other is a keyword. Both are valid.",
+hint2:"Use <code>WHERE category != 'Electronics'</code> or equivalently <code>WHERE NOT category = 'Electronics'</code>. Some dialects also accept <code><></code>.",
+solution:"SELECT product_name, category FROM products WHERE category != 'Electronics';",ordered:false},
+
+{id:11,title:"Mid-Level Comp Band",difficulty:"basic",topic:"SQL BETWEEN",
+description:"<span class='scenario'>Scenario: The comp analyst is studying the mid-level band of ₹70k–₹95k.</span><strong>Find employees earning between 70,000 and 95,000 (inclusive on both ends).</strong> Show <code>name</code> and <code>salary</code>.",
+tables:["employees"],
+hint1:"Range filters with <code>>=</code> AND <code><=</code> are verbose. SQL has a cleaner keyword built for exactly this case.",
+hint2:"Use <code>BETWEEN x AND y</code> — it's inclusive on both ends. Equivalent to <code>salary >= 70000 AND salary <= 95000</code>.",
+solution:"SELECT name, salary FROM employees WHERE salary BETWEEN 70000 AND 95000;",ordered:false},
+
+{id:12,title:"Mid-Priced Catalogue Items",difficulty:"basic",topic:"SQL BETWEEN",
+description:"<span class='scenario'>Scenario: A walk-in customer wants products in the ₹50–₹500 range.</span><strong>Find all products priced between 50 and 500 (inclusive).</strong> Show <code>product_name</code> and <code>price</code>.",
+tables:["products"],
+hint1:"Same inclusive-range pattern you just learned — applied to a different column.",
+hint2:"Apply <code>BETWEEN 50 AND 500</code> on the <code>price</code> column.",
+solution:"SELECT product_name, price FROM products WHERE price BETWEEN 50 AND 500;",ordered:false},
+
+{id:13,title:"Cross-Department Survey Pool",difficulty:"basic",topic:"SQL IN",
+description:"<span class='scenario'>Scenario: A culture survey is going out to Marketing, HR, and Sales (Engineering has its own survey).</span><strong>Find employees in Marketing, HR, or Sales.</strong> Show <code>name</code> and <code>department</code>.",
+tables:["employees"],
+hint1:"Chaining many <code>OR</code>s on the same column gets ugly fast. SQL has a cleaner set-membership operator.",
+hint2:"<code>IN ('Marketing','HR','Sales')</code> is functionally the same as three OR'd equality checks, but far cleaner to read.",
+solution:"SELECT name, department FROM employees WHERE department IN ('Marketing', 'HR', 'Sales');",ordered:false},
+
+{id:14,title:"Metro Target List",difficulty:"basic",topic:"SQL IN",
+description:"<span class='scenario'>Scenario: A premium credit card campaign is targeting the three largest Indian metros.</span><strong>Find all customers from Mumbai, Delhi, or Bangalore.</strong> Show <code>name</code> and <code>city</code>.",
+tables:["customers"],
+hint1:"Set membership — same pattern, different column.",
+hint2:"Apply <code>WHERE city IN ('Mumbai','Delhi','Bangalore')</code>.",
+solution:"SELECT name, city FROM customers WHERE city IN ('Mumbai', 'Delhi', 'Bangalore');",ordered:false},
+
+{id:15,title:"Alphabetical Customer Filter",difficulty:"basic",topic:"SQL LIKE",
+description:"<span class='scenario'>Scenario: The CRM team is rolling out A-Z regional teams and wants all 'A' customers first.</span><strong>Find all customers whose name starts with the letter 'A'.</strong> Show <code>name</code> and <code>city</code>.",
+tables:["customers"],
+hint1:"When you need to match a <em>pattern</em> in text (rather than an exact value), SQL has pattern-matching with wildcards.",
+hint2:"Use <code>LIKE 'A%'</code>. The <code>%</code> wildcard matches any sequence of zero or more characters.",
+solution:"SELECT name, city FROM customers WHERE name LIKE 'A%';",ordered:false},
+
+{id:16,title:"Cities Containing 'New'",difficulty:"basic",topic:"SQL LIKE",
+description:"<span class='scenario'>Scenario: Employees in cities with 'New' in the name (New York, New Delhi, etc.) are being asked about relocation.</span><strong>Find employees whose city <em>contains</em> the word 'New' anywhere in the city name.</strong> Show <code>name</code> and <code>city</code>.",
+tables:["employees"],
+hint1:"When you don't know where in the string the pattern sits, you need wildcards on <em>both</em> sides of your search text.",
+hint2:"Use <code>LIKE '%New%'</code> to match 'New' anywhere in the value.",
+solution:"SELECT name, city FROM employees WHERE city LIKE '%New%';",ordered:false},
+
+{id:17,title:"Pay Ranking — Highest First",difficulty:"basic",topic:"SQL ORDER BY",
+description:"<span class='scenario'>Scenario: The board is reviewing a ranked pay list for a total-compensation study.</span><strong>List all employee names and salaries, sorted from highest to lowest salary.</strong>",
+tables:["employees"],
+hint1:"Sorting is a separate concern from filtering — it happens after rows are selected. SQL has a dedicated clause for it.",
+hint2:"Add <code>ORDER BY salary DESC</code> at the end. <code>DESC</code> = descending (high to low), <code>ASC</code> = ascending (default).",
+solution:"SELECT name, salary FROM employees ORDER BY salary DESC;",ordered:true},
+
+{id:18,title:"Customers — Youngest First",difficulty:"basic",topic:"SQL ORDER BY",
+description:"<span class='scenario'>Scenario: A Gen-Z product launch is prioritising younger customers in rollout order.</span><strong>List customer names and ages, sorted from youngest to oldest.</strong>",
+tables:["customers"],
+hint1:"Ascending sort is the default — you can write it explicitly for clarity, or just leave it implicit.",
+hint2:"Use <code>ORDER BY age ASC</code> (or simply <code>ORDER BY age</code>, since ASC is the default).",
+solution:"SELECT name, age FROM customers ORDER BY age ASC;",ordered:true},
+
+{id:19,title:"Departmental Pay Board",difficulty:"basic",topic:"SQL ORDER BY",
+description:"<span class='scenario'>Scenario: HR produces a department-wise pay board — departments alphabetically, highest earner at the top within each.</span><strong>List employee name, department, and salary — sorted alphabetically by department, and within each department sorted by salary highest-first.</strong>",
+tables:["employees"],
+hint1:"You can sort by more than one column. The first column is the primary sort; ties within it are broken by the second column.",
+hint2:"Chain columns in ORDER BY with commas: <code>ORDER BY department ASC, salary DESC</code>. Each can have its own direction.",
+solution:"SELECT name, department, salary FROM employees ORDER BY department ASC, salary DESC;",ordered:true},
+
+{id:20,title:"Premium Customers 30+",difficulty:"basic",topic:"FILTERING REVIEW",
+description:"<span class='scenario'>Scenario: A VIP engagement campaign targets high-tier customers above 30.</span><strong>Find all Gold or Platinum tier customers who are older than 30, sorted by <code>total_spent</code> descending.</strong> Show <code>name</code>, <code>tier</code>, <code>age</code>, and <code>total_spent</code>.",
+tables:["customers"],
+hint1:"This ties together everything from the Basic section: set membership, a numeric range, and sorting. Build the WHERE clause one condition at a time.",
+hint2:"Combine <code>tier IN ('Gold','Platinum')</code>, <code>AND age > 30</code>, then <code>ORDER BY total_spent DESC</code>.",
+solution:"SELECT name, tier, age, total_spent FROM customers WHERE tier IN ('Gold','Platinum') AND age > 30 ORDER BY total_spent DESC;",ordered:true},
+
+// =========================================================
+// INTERMEDIATE (21-60) — Aggregations, GROUP BY, HAVING,
+// DISTINCT, Arithmetic, Math funcs, Division, NULL, CASE
+// =========================================================
+
+{id:21,title:"Total Headcount",difficulty:"intermediate",topic:"SUM, AVG, COUNT",
+description:"<span class='scenario'>Scenario: The CEO's weekly Monday email opens with a headcount figure.</span><strong>Count the total number of employees</strong> in the <code>employees</code> table. Label the result <code>total_employees</code>.",
+tables:["employees"],
+hint1:"Aggregate functions collapse many rows into a single summary row. COUNT is the simplest of them.",
+hint2:"Use <code>COUNT(*)</code> — this counts every row, including those with NULLs anywhere.",
+solution:"SELECT COUNT(*) AS total_employees FROM employees;",ordered:false},
+
+{id:22,title:"Payroll-Ready Employee Count",difficulty:"intermediate",topic:"SUM, AVG, COUNT",
+description:"<span class='scenario'>Scenario: Payroll can only process employees with a confirmed salary on file — some new hires have a blank (NULL) salary.</span><strong>Count how many employees have a non-NULL salary.</strong> Label it <code>employees_with_salary</code>.",
+tables:["employees"],
+hint1:"There's an important difference between <code>COUNT(*)</code> and <code>COUNT(column_name)</code> — one counts rows, the other counts non-NULL values.",
+hint2:"<code>COUNT(salary)</code> skips NULLs automatically. That's the contrast with <code>COUNT(*)</code>.",
+solution:"SELECT COUNT(salary) AS employees_with_salary FROM employees;",ordered:false},
+
+{id:23,title:"Total Revenue Year-to-Date",difficulty:"intermediate",topic:"SUM, AVG, COUNT",
+description:"<span class='scenario'>Scenario: The CFO needs the top-line revenue number for an investor deck by noon.</span><strong>Calculate the total revenue across all sales records.</strong> Label it <code>total_revenue</code>.",
+tables:["sales"],
+hint1:"When you need to add up values in a column, there's a single aggregate that does exactly that.",
+hint2:"Use <code>SUM(revenue)</code>. Like AVG, SUM automatically ignores NULL values.",
+solution:"SELECT SUM(revenue) AS total_revenue FROM sales;",ordered:false},
+
+{id:24,title:"Average Salary (Rounded)",difficulty:"intermediate",topic:"SUM, AVG, COUNT",
+description:"<span class='scenario'>Scenario: Benchmarking the company's pay against the industry benchmark requires a clean average.</span><strong>Calculate the average salary of employees, rounded to 2 decimal places.</strong> Label it <code>avg_salary</code>. (NULL salaries are excluded automatically.)",
+tables:["employees"],
+hint1:"Two things to stack: computing the average, and then rounding the output. Both are functions — one wraps the other.",
+hint2:"<code>AVG(salary)</code> excludes NULLs by default. Wrap it in <code>ROUND(..., 2)</code> for 2 decimals.",
+solution:"SELECT ROUND(AVG(salary), 2) AS avg_salary FROM employees;",ordered:false},
+
+{id:25,title:"Q1 2024 Revenue Slice",difficulty:"intermediate",topic:"SUM, AVG, COUNT",
+description:"<span class='scenario'>Scenario: Q1 earnings call needs a clean revenue figure — Q1 2024 only.</span><strong>Find the total revenue generated in Q1 of 2024.</strong> Label it <code>q1_revenue</code>.",
+tables:["sales"],
+hint1:"Aggregates can be combined with WHERE filters — the filter narrows which rows are included in the aggregation.",
+hint2:"Combine <code>SUM(revenue)</code> with <code>WHERE quarter = 'Q1' AND year = 2024</code>.",
+solution:"SELECT SUM(revenue) AS q1_revenue FROM sales WHERE quarter = 'Q1' AND year = 2024;",ordered:false},
+
+{id:26,title:"High-Value Customer Count",difficulty:"intermediate",topic:"SUM, AVG, COUNT",
+description:"<span class='scenario'>Scenario: The VP of Customer Success wants a crisp count of high-value customers (₹10k+ lifetime spend).</span><strong>Count how many customers have spent more than 10,000.</strong> Label it <code>hv_customers</code>.",
+tables:["customers"],
+hint1:"COUNT doesn't just count all rows — it counts rows that pass your filter.",
+hint2:"Use <code>COUNT(*)</code> with <code>WHERE total_spent > 10000</code>. NULL total_spent rows are excluded by the comparison itself.",
+solution:"SELECT COUNT(*) AS hv_customers FROM customers WHERE total_spent > 10000;",ordered:false},
+
+{id:27,title:"Highest & Lowest Prices",difficulty:"intermediate",topic:"SUM, AVG, COUNT",
+description:"<span class='scenario'>Scenario: The product team wants to see the price spread at a glance.</span><strong>Return the maximum and minimum product price</strong>, aliased as <code>max_price</code> and <code>min_price</code>.",
+tables:["products"],
+hint1:"Two aggregates you haven't used yet: MAX and MIN. Both work on numeric, text, and date columns.",
+hint2:"Write <code>MAX(price) AS max_price, MIN(price) AS min_price</code> in the SELECT list.",
+solution:"SELECT MAX(price) AS max_price, MIN(price) AS min_price FROM products;",ordered:false},
+
+{id:28,title:"Dept-Wise Headcount",difficulty:"intermediate",topic:"SQL GROUP BY",
+description:"<span class='scenario'>Scenario: HR dashboard needs a department-level headcount breakdown.</span><strong>Show each department and the number of employees in it.</strong> Columns: <code>department</code>, <code>employee_count</code>.",
+tables:["employees"],
+hint1:"When you want <em>one row per distinct value</em> of a column (e.g., one row per department), SQL needs to know which column defines the groups.",
+hint2:"Use <code>GROUP BY department</code>. Then apply <code>COUNT(*)</code> — it counts rows <em>within each group</em>.",
+solution:"SELECT department, COUNT(*) AS employee_count FROM employees GROUP BY department;",ordered:false},
+
+{id:29,title:"Average Salary Per Department",difficulty:"intermediate",topic:"SQL GROUP BY",
+description:"<span class='scenario'>Scenario: The comp consultant wants the average salary within each department, rounded to 2 decimals.</span><strong>Show <code>department</code> and <code>avg_salary</code> (rounded to 2 decimals)</strong>, grouped by department.",
+tables:["employees"],
+hint1:"Same grouping pattern — but now with a different aggregate function inside each group.",
+hint2:"Use <code>AVG(salary)</code> with <code>GROUP BY department</code> and wrap the average in <code>ROUND(..., 2)</code>.",
+solution:"SELECT department, ROUND(AVG(salary), 2) AS avg_salary FROM employees GROUP BY department;",ordered:false},
+
+{id:30,title:"Regional Revenue Totals",difficulty:"intermediate",topic:"SQL GROUP BY",
+description:"<span class='scenario'>Scenario: Regional VPs want total revenue attributed to their region.</span><strong>Show each region and its total revenue, sorted from highest to lowest.</strong> Round to 2 decimals. Columns: <code>region</code>, <code>total_revenue</code>.",
+tables:["sales"],
+hint1:"Group by the dimension you're breaking down by (region), aggregate the metric (SUM of revenue), then sort the output.",
+hint2:"Chain <code>GROUP BY region</code> → <code>SUM(revenue)</code> → <code>ORDER BY total_revenue DESC</code>.",
+solution:"SELECT region, ROUND(SUM(revenue), 2) AS total_revenue FROM sales GROUP BY region ORDER BY total_revenue DESC;",ordered:true},
+
+{id:31,title:"Customer Count per City",difficulty:"intermediate",topic:"SQL GROUP BY",
+description:"<span class='scenario'>Scenario: The ops team wants to know which cities drive the most customers for distribution planning.</span><strong>Show each city and its customer count, sorted from most to fewest.</strong> Columns: <code>city</code>, <code>num_customers</code>.",
+tables:["customers"],
+hint1:"Break down by city, count rows per city, sort by count descending — a classic three-step aggregation.",
+hint2:"<code>GROUP BY city</code> with <code>COUNT(*) AS num_customers</code>, then <code>ORDER BY num_customers DESC</code>.",
+solution:"SELECT city, COUNT(*) AS num_customers FROM customers GROUP BY city ORDER BY num_customers DESC;",ordered:true},
+
+{id:32,title:"Multi-Metric Sales Summary",difficulty:"intermediate",topic:"SQL GROUP BY",
+description:"<span class='scenario'>Scenario: The sales enablement team wants a single summary row per rep with total revenue, total units, and deal count.</span><strong>For each sales rep, show: <code>rep</code>, <code>total_revenue</code> (rounded to 2), <code>total_quantity</code>, and <code>num_deals</code>. Sort by total_revenue descending.</strong>",
+tables:["sales"],
+hint1:"Multiple aggregates can live side-by-side in the same SELECT — you're asking several questions about the same group at once.",
+hint2:"<code>SUM(revenue)</code>, <code>SUM(quantity)</code>, <code>COUNT(*)</code> — all grouped by <code>rep</code>.",
+solution:"SELECT rep, ROUND(SUM(revenue), 2) AS total_revenue, SUM(quantity) AS total_quantity, COUNT(*) AS num_deals FROM sales GROUP BY rep ORDER BY total_revenue DESC;",ordered:true},
+
+{id:33,title:"Big Departments Only",difficulty:"intermediate",topic:"SQL HAVING",
+description:"<span class='scenario'>Scenario: The ops review only covers departments with more than 2 people.</span><strong>Show departments with more than 2 employees, and their count.</strong> Columns: <code>department</code>, <code>num_employees</code>.",
+tables:["employees"],
+hint1:"There's a subtle but important distinction: WHERE filters <em>rows</em> before grouping; the other clause filters <em>groups</em> after aggregation. You need the latter here.",
+hint2:"Use <code>HAVING COUNT(*) > 2</code> after <code>GROUP BY department</code>. HAVING is to groups what WHERE is to rows.",
+solution:"SELECT department, COUNT(*) AS num_employees FROM employees GROUP BY department HAVING COUNT(*) > 2;",ordered:false},
+
+{id:34,title:"High-Earning Departments",difficulty:"intermediate",topic:"SQL HAVING",
+description:"<span class='scenario'>Scenario: The comp review identifies departments whose <em>average</em> salary exceeds ₹75k.</span><strong>Show departments where the average salary is greater than 75,000.</strong> Columns: <code>department</code>, <code>avg_salary</code> (rounded to 2).",
+tables:["employees"],
+hint1:"The filter applies to an aggregate — AVG(salary) — not to individual rows. That rules out WHERE.",
+hint2:"<code>HAVING AVG(salary) > 75000</code> after <code>GROUP BY department</code>.",
+solution:"SELECT department, ROUND(AVG(salary), 2) AS avg_salary FROM employees GROUP BY department HAVING AVG(salary) > 75000;",ordered:false},
+
+{id:35,title:"High-Performing Reps",difficulty:"intermediate",topic:"SQL HAVING",
+description:"<span class='scenario'>Scenario: The sales leaderboard highlights only reps who've cleared ₹20k in total revenue.</span><strong>Show sales reps whose total revenue exceeds 20,000, sorted highest first.</strong> Columns: <code>rep</code>, <code>total_revenue</code> (rounded to 2).",
+tables:["sales"],
+hint1:"Same pattern as before — group first, aggregate, then filter on the aggregate, then sort.",
+hint2:"<code>GROUP BY rep</code> → <code>HAVING SUM(revenue) > 20000</code> → <code>ORDER BY total_revenue DESC</code>.",
+solution:"SELECT rep, ROUND(SUM(revenue), 2) AS total_revenue FROM sales GROUP BY rep HAVING SUM(revenue) > 20000 ORDER BY total_revenue DESC;",ordered:true},
+
+{id:36,title:"Unique Departments",difficulty:"intermediate",topic:"SQL DISTINCT",
+description:"<span class='scenario'>Scenario: The onboarding form dropdown needs every department represented at the company — no repeats.</span><strong>Show each unique department name</strong> (one row per department).",
+tables:["employees"],
+hint1:"When you only care about the distinct values of a column — not how many times each appears — there's a one-word keyword that deduplicates.",
+hint2:"Use <code>SELECT DISTINCT department FROM employees</code>. DISTINCT goes right after SELECT.",
+solution:"SELECT DISTINCT department FROM employees;",ordered:false},
+
+{id:37,title:"Cities With Customers",difficulty:"intermediate",topic:"SQL DISTINCT",
+description:"<span class='scenario'>Scenario: Logistics wants the unique list of customer cities for hub planning.</span><strong>Show each distinct city where a customer lives</strong>, sorted alphabetically.",
+tables:["customers"],
+hint1:"Same pattern as before — dedup a column, and then impose a deterministic order on the output.",
+hint2:"<code>SELECT DISTINCT city FROM customers ORDER BY city</code>.",
+solution:"SELECT DISTINCT city FROM customers ORDER BY city;",ordered:true},
+
+{id:38,title:"Number of Unique Products Sold",difficulty:"intermediate",topic:"SQL DISTINCT",
+description:"<span class='scenario'>Scenario: The CFO's slide says 'we sold X distinct SKUs this year'. You're filling in the X.</span><strong>Count how many distinct products appear in the sales table.</strong> Label it <code>unique_products</code>.",
+tables:["sales"],
+hint1:"Two operations to combine: deduplicate the values, then count them. COUNT has a built-in way to do this in one step.",
+hint2:"<code>COUNT(DISTINCT product)</code> — DISTINCT can live inside COUNT to count unique values rather than all non-null values.",
+solution:"SELECT COUNT(DISTINCT product) AS unique_products FROM sales;",ordered:false},
+
+{id:39,title:"Marked-Up Product Prices",difficulty:"intermediate",topic:"SQL ARITHMETIC",
+description:"<span class='scenario'>Scenario: Finance is modelling a 15% markup scenario across all products.</span><strong>Show each product with its current price and a <code>marked_up_price</code> that is 15% higher than the current price</strong>, rounded to 2 decimals.",
+tables:["products"],
+hint1:"A 15% markup means multiplying by 1.15 (or adding 15% of the original). The arithmetic lives inside the SELECT list.",
+hint2:"Compute <code>price * 1.15</code> (or <code>price + price * 0.15</code>) and wrap in <code>ROUND(..., 2)</code>.",
+solution:"SELECT product_name, price, ROUND(price * 1.15, 2) AS marked_up_price FROM products;",ordered:false},
+
+{id:40,title:"Profit Margin Percentages",difficulty:"intermediate",topic:"SQL ARITHMETIC",
+description:"<span class='scenario'>Scenario: Pricing wants a profit-margin-% column for every SKU.</span><strong>Show <code>product_name</code> and <code>margin_pct</code> = (price − cost) / price × 100, rounded to 2 decimals.</strong> Sort by margin_pct descending.",
+tables:["products"],
+hint1:"Two arithmetic steps: a subtraction (profit) and a division (relative to price). Then scale to a percentage.",
+hint2:"<code>(price - cost) / price * 100</code>. Wrap in ROUND(..., 2). Then <code>ORDER BY margin_pct DESC</code>.",
+solution:"SELECT product_name, ROUND((price - cost) / price * 100, 2) AS margin_pct FROM products ORDER BY margin_pct DESC;",ordered:true},
+
+{id:41,title:"Revenue-to-Quantity Ratio per Deal",difficulty:"intermediate",topic:"SQL ARITHMETIC",
+description:"<span class='scenario'>Scenario: The sales analyst wants revenue per unit sold for every deal, to flag anomalously low-priced transactions.</span><strong>Show <code>rep</code>, <code>product</code>, <code>revenue</code>, <code>quantity</code>, and <code>revenue_per_unit</code> (revenue ÷ quantity, rounded to 2).</strong> Sort by revenue_per_unit descending.",
+tables:["sales"],
+hint1:"Division of one column by another — done row by row in the SELECT list.",
+hint2:"<code>ROUND(revenue / quantity, 2)</code>. Then sort descending on the new alias.",
+solution:"SELECT rep, product, revenue, quantity, ROUND(revenue / quantity, 2) AS revenue_per_unit FROM sales ORDER BY revenue_per_unit DESC;",ordered:true},
+
+{id:42,title:"Absolute Value of Profit",difficulty:"intermediate",topic:"MATH FUNCTIONS",
+description:"<span class='scenario'>Scenario: The pricing team wants absolute profit-per-unit values for a volatility check (ignoring the sign if a cost-update pushes any product into loss).</span><strong>Show <code>product_name</code> and <code>abs_profit</code> (the absolute value of price − cost, rounded to 2).</strong>",
+tables:["products"],
+hint1:"SQL provides standard math helpers — one of them returns the unsigned magnitude of a number.",
+hint2:"Use <code>ABS(price - cost)</code> and wrap in ROUND.",
+solution:"SELECT product_name, ROUND(ABS(price - cost), 2) AS abs_profit FROM products;",ordered:false},
+
+{id:43,title:"Ceiling & Floor of Prices",difficulty:"intermediate",topic:"MATH FUNCTIONS",
+description:"<span class='scenario'>Scenario: The POS system expects integer prices — display 'round-up' and 'round-down' versions of each price.</span><strong>Show <code>product_name</code>, <code>price</code>, <code>price_ceil</code> (smallest integer ≥ price) and <code>price_floor</code> (largest integer ≤ price).</strong>",
+tables:["products"],
+hint1:"Two related helpers: one rounds <em>up</em> always, the other rounds <em>down</em> always — regardless of the decimal part.",
+hint2:"<code>CEIL(price)</code> / <code>CEILING(price)</code> for up; <code>FLOOR(price)</code> for down. (In SQLite: <code>CAST(price AS INT) + (price > CAST(price AS INT))</code>... simpler to just use CEIL/FLOOR which SQLite supports via extensions — in sql.js, use <code>CEIL</code> and <code>FLOOR</code>.)",
+solution:"SELECT product_name, price, CAST(price AS INTEGER) + CASE WHEN price > CAST(price AS INTEGER) THEN 1 ELSE 0 END AS price_ceil, CAST(price AS INTEGER) AS price_floor FROM products;",ordered:false},
+
+{id:44,title:"Square Root of Revenue",difficulty:"intermediate",topic:"MATH FUNCTIONS",
+description:"<span class='scenario'>Scenario: A data-science notebook pipeline needs a sqrt-transformed revenue column for a downstream regression model.</span><strong>Show <code>rep</code>, <code>product</code>, <code>revenue</code>, and <code>sqrt_revenue</code> (rounded to 2).</strong>",
+tables:["sales"],
+hint1:"Standard math: square-root is a one-argument function available in most SQL dialects.",
+hint2:"<code>SQRT(revenue)</code>, wrapped in ROUND for cleanliness.",
+solution:"SELECT rep, product, revenue, ROUND(SQRT(revenue), 2) AS sqrt_revenue FROM sales;",ordered:false},
+
+{id:45,title:"Power of Two on Stock",difficulty:"intermediate",topic:"MATH FUNCTIONS",
+description:"<span class='scenario'>Scenario: An inventory modeller wants stock squared to estimate carrying-cost risk.</span><strong>Show <code>product_name</code>, <code>stock</code>, and <code>stock_squared</code>.</strong> Ignore (filter out) NULL stock.",
+tables:["products"],
+hint1:"Power/exponent functions in SQL raise a base to some power. Squaring is just the special case of power-of-2.",
+hint2:"Use <code>POWER(stock, 2)</code>, and filter with <code>WHERE stock IS NOT NULL</code>. (Or simply <code>stock * stock</code>.)",
+solution:"SELECT product_name, stock, POWER(stock, 2) AS stock_squared FROM products WHERE stock IS NOT NULL;",ordered:false},
+
+{id:46,title:"Share of Revenue per Rep",difficulty:"intermediate",topic:"SQL DIVISION",
+description:"<span class='scenario'>Scenario: The VP asks: 'What share of total company revenue does each rep contribute?'</span><strong>Show <code>rep</code>, <code>rep_revenue</code> (rounded to 2), and <code>pct_of_total</code> (rep's share as a percentage of total company revenue, rounded to 2 decimals).</strong> Sort by pct_of_total descending.",
+tables:["sales"],
+hint1:"You need two aggregates in the same query: a rep-level total (from the group) and a company-wide total (from the whole table). The second is a subquery.",
+hint2:"Divide <code>SUM(revenue)</code> by <code>(SELECT SUM(revenue) FROM sales)</code> and multiply by 100. Group by <code>rep</code>.",
+solution:"SELECT rep, ROUND(SUM(revenue), 2) AS rep_revenue, ROUND(SUM(revenue) * 100.0 / (SELECT SUM(revenue) FROM sales), 2) AS pct_of_total FROM sales GROUP BY rep ORDER BY pct_of_total DESC;",ordered:true},
+
+{id:47,title:"Price-to-Cost Multiplier",difficulty:"intermediate",topic:"SQL DIVISION",
+description:"<span class='scenario'>Scenario: The pricing team defines a 'markup multiplier' = price ÷ cost. They want it per product.</span><strong>Show <code>product_name</code>, <code>price</code>, <code>cost</code>, and <code>markup_multiplier</code> (rounded to 2).</strong> Sort by markup_multiplier descending.",
+tables:["products"],
+hint1:"Plain row-by-row division inside SELECT.",
+hint2:"<code>ROUND(price / cost, 2) AS markup_multiplier</code>, then <code>ORDER BY markup_multiplier DESC</code>.",
+solution:"SELECT product_name, price, cost, ROUND(price / cost, 2) AS markup_multiplier FROM products ORDER BY markup_multiplier DESC;",ordered:true},
+
+{id:48,title:"Average Deal Size per Rep",difficulty:"intermediate",topic:"SQL DIVISION",
+description:"<span class='scenario'>Scenario: The sales manager wants each rep's average deal size (total revenue ÷ number of deals).</span><strong>Show <code>rep</code>, <code>num_deals</code>, and <code>avg_deal_size</code> (rounded to 2).</strong> Sort by avg_deal_size descending.",
+tables:["sales"],
+hint1:"Two ways to compute an average at the group level — divide manually, or use AVG. Either works; use the one that makes the intent clearest to a reader.",
+hint2:"<code>SUM(revenue) / COUNT(*)</code> or simply <code>AVG(revenue)</code>, grouped by <code>rep</code>. Round the result to 2 decimals.",
+solution:"SELECT rep, COUNT(*) AS num_deals, ROUND(AVG(revenue), 2) AS avg_deal_size FROM sales GROUP BY rep ORDER BY avg_deal_size DESC;",ordered:true},
+
+{id:49,title:"Revenue per Unit by Product",difficulty:"intermediate",topic:"SQL DIVISION",
+description:"<span class='scenario'>Scenario: A product analyst wants the average revenue per unit for each product across all deals.</span><strong>Show <code>product</code>, <code>total_revenue</code> (rounded 2), <code>total_quantity</code>, and <code>revenue_per_unit</code> = total_revenue ÷ total_quantity, rounded to 2.</strong> Sort by revenue_per_unit descending.",
+tables:["sales"],
+hint1:"Careful: this isn't the same as AVG(revenue/quantity) per row. You want the ratio of the <em>totals</em> per product.",
+hint2:"<code>SUM(revenue) / SUM(quantity)</code> inside a <code>GROUP BY product</code>. Then sort.",
+solution:"SELECT product, ROUND(SUM(revenue), 2) AS total_revenue, SUM(quantity) AS total_quantity, ROUND(SUM(revenue) / SUM(quantity), 2) AS revenue_per_unit FROM sales GROUP BY product ORDER BY revenue_per_unit DESC;",ordered:true},
+
+{id:50,title:"Employees With Missing Salary",difficulty:"intermediate",topic:"SQL NULL",
+description:"<span class='scenario'>Scenario: HR ops needs to chase down any employee whose salary field is blank (NULL) before the payroll cutoff.</span><strong>Find employees whose salary is NULL.</strong> Show <code>name</code> and <code>department</code>.",
+tables:["employees"],
+hint1:"Comparing with NULL using <code>=</code> does NOT work the way beginners expect — NULL isn't equal to anything, not even itself. SQL has a dedicated operator.",
+hint2:"Use <code>WHERE salary IS NULL</code>. Never <code>WHERE salary = NULL</code> — that always yields no rows.",
+solution:"SELECT name, department FROM employees WHERE salary IS NULL;",ordered:false},
+
+{id:51,title:"Products With Known Stock",difficulty:"intermediate",topic:"SQL NULL",
+description:"<span class='scenario'>Scenario: The inventory module only trusts products that have a recorded stock level.</span><strong>Find all products where <code>stock</code> is not NULL.</strong> Show <code>product_name</code> and <code>stock</code>.",
+tables:["products"],
+hint1:"The opposite of <code>IS NULL</code> is equally important — a guard clause to keep only rows where a value is actually present.",
+hint2:"Use <code>WHERE stock IS NOT NULL</code>.",
+solution:"SELECT product_name, stock FROM products WHERE stock IS NOT NULL;",ordered:false},
+
+{id:52,title:"Salary with NULL Replaced",difficulty:"intermediate",topic:"SQL NULL",
+description:"<span class='scenario'>Scenario: The CSV export downstream can't handle NULLs — any missing salary must show as 0.</span><strong>Display each employee's <code>name</code> and <code>salary</code> with any NULL salary replaced by 0.</strong> Keep the column name <code>salary</code>.",
+tables:["employees"],
+hint1:"When you want 'the column value, or a fallback if it's NULL', SQL has a function purpose-built for this.",
+hint2:"<code>COALESCE(salary, 0)</code> returns the first non-NULL value from its arguments. <code>IFNULL(salary, 0)</code> works the same in SQLite for two arguments.",
+solution:"SELECT name, COALESCE(salary, 0) AS salary FROM employees;",ordered:false},
+
+{id:53,title:"Spend Data Coverage Audit",difficulty:"intermediate",topic:"SQL NULL",
+description:"<span class='scenario'>Scenario: The data governance team asks: 'What percent of our customer records have complete spend data?' — and wants the raw numbers first.</span><strong>Report three numbers in a single row: <code>total_customers</code>, <code>with_spend_data</code>, and <code>missing_data</code>.</strong>",
+tables:["customers"],
+hint1:"Recall the distinction from earlier: <code>COUNT(*)</code> counts ALL rows; <code>COUNT(column)</code> skips NULLs. That difference is the key.",
+hint2:"<code>COUNT(*)</code> for total, <code>COUNT(total_spent)</code> for those with data, and <code>COUNT(*) - COUNT(total_spent)</code> for missing.",
+solution:"SELECT COUNT(*) AS total_customers, COUNT(total_spent) AS with_spend_data, COUNT(*) - COUNT(total_spent) AS missing_data FROM customers;",ordered:false},
+
+{id:54,title:"Customer Tier Report with Fallback",difficulty:"intermediate",topic:"SQL NULL",
+description:"<span class='scenario'>Scenario: The CRM export must show every customer and their spend — any missing spend should be 0, not blank.</span><strong>Show <code>name</code>, <code>tier</code>, and <code>total_spent</code> (NULL replaced with 0), sorted by total_spent descending.</strong>",
+tables:["customers"],
+hint1:"Same NULL-fallback pattern as before, combined with a sort. The fallback must happen before the sort — luckily, SELECT-level aliases can be referenced in ORDER BY.",
+hint2:"<code>IFNULL(total_spent, 0) AS total_spent</code>, then <code>ORDER BY total_spent DESC</code>.",
+solution:"SELECT name, tier, IFNULL(total_spent, 0) AS total_spent FROM customers ORDER BY total_spent DESC;",ordered:true},
+
+{id:55,title:"Department-Level Pay Extremes",difficulty:"intermediate",topic:"SQL GROUP BY",
+description:"<span class='scenario'>Scenario: The compensation consultant wants to see the high/low salary in every department at a glance.</span><strong>Show <code>department</code>, <code>max_salary</code>, and <code>min_salary</code>, grouped by department.</strong> (NULL salaries are automatically excluded from MAX/MIN.)",
+tables:["employees"],
+hint1:"Two aggregates side-by-side, grouped by the same dimension. NULLs are handled automatically.",
+hint2:"<code>MAX(salary)</code> and <code>MIN(salary)</code>, with <code>GROUP BY department</code>.",
+solution:"SELECT department, MAX(salary) AS max_salary, MIN(salary) AS min_salary FROM employees GROUP BY department;",ordered:false},
+
+{id:56,title:"Stock Value per Product",difficulty:"intermediate",topic:"MATH FUNCTIONS",
+description:"<span class='scenario'>Scenario: Finance wants total stock value (price × units on hand) for every SKU — with NULL stock treated as 0.</span><strong>Show <code>product_name</code>, <code>price</code>, <code>stock</code>, and <code>stock_value</code> (= price × stock, NULL stock → 0), all rounded where appropriate.</strong>",
+tables:["products"],
+hint1:"You're combining NULL-handling with arithmetic. The NULL handling must come first — NULL × anything = NULL.",
+hint2:"<code>ROUND(price * IFNULL(stock, 0), 2) AS stock_value</code>.",
+solution:"SELECT product_name, price, IFNULL(stock, 0) AS stock, ROUND(price * IFNULL(stock, 0), 2) AS stock_value FROM products;",ordered:false},
+
+{id:57,title:"Employee Salary Tiers",difficulty:"intermediate",topic:"SQL CASE",
+description:"<span class='scenario'>Scenario: Comp wants every employee tagged as High Earner / Mid Earner / Entry Level for a band-level report.</span><strong>Classify each employee (with non-NULL salary) as: 'High Earner' (salary > 90,000), 'Mid Earner' (70,000–90,000 inclusive), 'Entry Level' (below 70,000). Show <code>name</code>, <code>salary</code>, <code>salary_category</code>.</strong>",
+tables:["employees"],
+hint1:"When output depends on a <em>range</em> of input values, SQL has a conditional expression analogous to if/else in other languages.",
+hint2:"<code>CASE WHEN salary > 90000 THEN 'High Earner' WHEN salary >= 70000 THEN 'Mid Earner' ELSE 'Entry Level' END</code>. Don't forget <code>WHERE salary IS NOT NULL</code>.",
+solution:"SELECT name, salary, CASE WHEN salary > 90000 THEN 'High Earner' WHEN salary >= 70000 THEN 'Mid Earner' ELSE 'Entry Level' END AS salary_category FROM employees WHERE salary IS NOT NULL;",ordered:false},
+
+{id:58,title:"Headcount by Salary Band",difficulty:"intermediate",topic:"SQL CASE",
+description:"<span class='scenario'>Scenario: Same tiers as Q57 — but now the dashboard wants COUNTS per tier on a single row.</span><strong>Return one row with: <code>high_earners</code> (salary > 90,000), <code>mid_earners</code> (70,000–90,000), <code>low_earners</code> (below 70,000).</strong>",
+tables:["employees"],
+hint1:"A common trick: wrap a CASE expression inside SUM or COUNT to create 'conditional aggregates'. Each counts only the rows matching the condition.",
+hint2:"<code>SUM(CASE WHEN salary > 90000 THEN 1 ELSE 0 END)</code> counts rows that hit the first bucket; repeat for each bucket.",
+solution:"SELECT SUM(CASE WHEN salary > 90000 THEN 1 ELSE 0 END) AS high_earners, SUM(CASE WHEN salary BETWEEN 70000 AND 90000 THEN 1 ELSE 0 END) AS mid_earners, SUM(CASE WHEN salary < 70000 THEN 1 ELSE 0 END) AS low_earners FROM employees;",ordered:false},
+
+{id:59,title:"Region Share of Sales Transactions",difficulty:"intermediate",topic:"SQL DIVISION",
+description:"<span class='scenario'>Scenario: Leadership wants to know what % of sales transactions come from each region.</span><strong>Show <code>region</code>, <code>num_sales</code>, and <code>pct_of_total</code> (% of total transactions, rounded to 1 decimal).</strong> Sort by pct_of_total descending.",
+tables:["sales"],
+hint1:"Same subquery-as-denominator pattern as before — a group-level count divided by a table-level count.",
+hint2:"<code>COUNT(*) * 100.0 / (SELECT COUNT(*) FROM sales)</code> grouped by region. The <code>* 100.0</code> forces floating-point division.",
+solution:"SELECT region, COUNT(*) AS num_sales, ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM sales), 1) AS pct_of_total FROM sales GROUP BY region ORDER BY pct_of_total DESC;",ordered:true},
+
+{id:60,title:"Average Units per Sale by Product",difficulty:"intermediate",topic:"SQL DIVISION",
+description:"<span class='scenario'>Scenario: A merchandising analyst wants the typical order size (units per transaction) for each product.</span><strong>Show <code>product</code> and <code>avg_units_per_sale</code> (rounded to 2), sorted descending.</strong>",
+tables:["sales"],
+hint1:"Classic total-over-count pattern. Remember to force floating-point to avoid integer division.",
+hint2:"<code>SUM(quantity) * 1.0 / COUNT(*)</code>, grouped by product. The <code>* 1.0</code> ensures a REAL result.",
+solution:"SELECT product, ROUND(SUM(quantity) * 1.0 / COUNT(*), 2) AS avg_units_per_sale FROM sales GROUP BY product ORDER BY avg_units_per_sale DESC;",ordered:true},
+
+// =========================================================
+// INTERMEDIATE-ADVANCED (61-80) — Combinations of intermediate
+// techniques: GROUP BY + HAVING + CASE + NULL + arithmetic
+// =========================================================
+
+{id:61,title:"Department Salary Deep-Dive",difficulty:"intermediate-advanced",topic:"GROUP BY + HAVING",
+description:"<span class='scenario'>Scenario: Comp is producing a compensation snapshot of all high-paying departments (avg > ₹80k).</span><strong>For each department where <em>average</em> salary exceeds 80,000, show: <code>department</code>, <code>num_employees</code>, <code>avg_salary</code> (rounded to 0), and <code>total_salary</code>. Sort by avg_salary descending. Exclude NULL salaries from aggregates.</strong>",
+tables:["employees"],
+hint1:"Two filters at two different levels: exclude NULLs at the row level BEFORE grouping; filter by average AFTER grouping.",
+hint2:"Use <code>WHERE salary IS NOT NULL</code> to drop null-salary rows, then <code>GROUP BY department</code>, then <code>HAVING AVG(salary) > 80000</code>, finally <code>ORDER BY</code>.",
+solution:"SELECT department, COUNT(*) AS num_employees, ROUND(AVG(salary), 0) AS avg_salary, SUM(salary) AS total_salary FROM employees WHERE salary IS NOT NULL GROUP BY department HAVING AVG(salary) > 80000 ORDER BY avg_salary DESC;",ordered:true},
+
+{id:62,title:"Quarterly Sales Dashboard",difficulty:"intermediate-advanced",topic:"GROUP BY + ARITHMETIC",
+description:"<span class='scenario'>Scenario: The CEO dashboard displays quarterly performance side-by-side.</span><strong>For each quarter in 2024, show: <code>quarter</code>, <code>total_revenue</code> (rounded 2), <code>num_transactions</code>, and <code>avg_revenue_per_transaction</code> (rounded 2). Sort by quarter ascending.</strong>",
+tables:["sales"],
+hint1:"Filter first (year = 2024), then aggregate three ways in one pass: sum, count, and the derived average.",
+hint2:"<code>GROUP BY quarter</code> with <code>SUM(revenue)</code>, <code>COUNT(*)</code>, and <code>SUM(revenue)/COUNT(*)</code>. Filter year in WHERE. Order by quarter.",
+solution:"SELECT quarter, ROUND(SUM(revenue), 2) AS total_revenue, COUNT(*) AS num_transactions, ROUND(SUM(revenue) / COUNT(*), 2) AS avg_revenue_per_transaction FROM sales WHERE year = 2024 GROUP BY quarter ORDER BY quarter;",ordered:true},
+
+{id:63,title:"Regional Revenue Volatility",difficulty:"intermediate-advanced",topic:"GROUP BY + MATH FUNCTIONS",
+description:"<span class='scenario'>Scenario: The VP of Sales wants to see the 'revenue range' (max − min deal size) in each region as a proxy for volatility.</span><strong>For each region show: <code>region</code>, <code>total_revenue</code> (rounded 2), <code>max_sale</code>, <code>min_sale</code>, <code>revenue_range</code>. Sort by total_revenue descending.</strong>",
+tables:["sales"],
+hint1:"Four aggregates stacked, one of them derived (the range is just MAX - MIN).",
+hint2:"Use <code>MAX(revenue)</code>, <code>MIN(revenue)</code>, <code>SUM(revenue)</code>, and <code>MAX(revenue) - MIN(revenue)</code> as revenue_range, grouped by region.",
+solution:"SELECT region, ROUND(SUM(revenue), 2) AS total_revenue, MAX(revenue) AS max_sale, MIN(revenue) AS min_sale, MAX(revenue) - MIN(revenue) AS revenue_range FROM sales GROUP BY region ORDER BY total_revenue DESC;",ordered:true},
+
+{id:64,title:"Product Profit Tier Classification",difficulty:"intermediate-advanced",topic:"CASE + ARITHMETIC",
+description:"<span class='scenario'>Scenario: Pricing wants every SKU classified as Premium (margin > 60%), Standard (40–60%), or Budget (< 40%).</span><strong>Show <code>product_name</code>, <code>price</code>, <code>cost</code>, <code>margin_pct</code> (rounded 2), and <code>profit_tier</code>. Sort by margin_pct descending.</strong>",
+tables:["products"],
+hint1:"Compute the margin percentage first, then bucket it using CASE. The same expression (<code>(price-cost)/price*100</code>) is used for both the output column and the bucketing logic.",
+hint2:"Use <code>CASE WHEN (price-cost)/price*100 > 60 THEN 'Premium' WHEN (price-cost)/price*100 >= 40 THEN 'Standard' ELSE 'Budget' END</code>.",
+solution:"SELECT product_name, price, cost, ROUND((price-cost)/price*100, 2) AS margin_pct, CASE WHEN (price-cost)/price*100 > 60 THEN 'Premium' WHEN (price-cost)/price*100 >= 40 THEN 'Standard' ELSE 'Budget' END AS profit_tier FROM products ORDER BY margin_pct DESC;",ordered:true},
+
+{id:65,title:"Versatile Sales Reps",difficulty:"intermediate-advanced",topic:"DISTINCT + HAVING",
+description:"<span class='scenario'>Scenario: Sales leadership wants to identify reps who demonstrate range — selling more than 2 distinct products.</span><strong>Show <code>rep</code> and <code>distinct_products</code>, for reps selling > 2 distinct products. Sort alphabetically.</strong>",
+tables:["sales"],
+hint1:"Count distinct values <em>within</em> a group, and then filter groups based on that count.",
+hint2:"<code>COUNT(DISTINCT product)</code> inside a <code>GROUP BY rep</code> and <code>HAVING COUNT(DISTINCT product) > 2</code>.",
+solution:"SELECT rep, COUNT(DISTINCT product) AS distinct_products FROM sales GROUP BY rep HAVING COUNT(DISTINCT product) > 2 ORDER BY rep;",ordered:true},
+
+{id:66,title:"Product Performance Tiers",difficulty:"intermediate-advanced",topic:"GROUP BY + CASE + ARITHMETIC",
+description:"<span class='scenario'>Scenario: The Merchandising review classifies each product as Hot Seller / Steady / Low Volume based on total revenue.</span><strong>For each product, show: <code>product</code>, <code>total_revenue</code> (rounded 2), <code>total_qty</code>, <code>revenue_per_unit</code> (rounded 2), and <code>performance</code>: 'Hot Seller' (> 20,000), 'Steady' (5,000–20,000), 'Low Volume' (< 5,000). Sort by total_revenue descending.</strong>",
+tables:["sales"],
+hint1:"Classification on an aggregate — the CASE must operate on <code>SUM(revenue)</code>, not on a row-level value.",
+hint2:"After <code>GROUP BY product</code>, use <code>CASE WHEN SUM(revenue) > 20000 THEN 'Hot Seller' WHEN SUM(revenue) >= 5000 THEN 'Steady' ELSE 'Low Volume' END</code>.",
+solution:"SELECT product, ROUND(SUM(revenue), 2) AS total_revenue, SUM(quantity) AS total_qty, ROUND(SUM(revenue)/SUM(quantity), 2) AS revenue_per_unit, CASE WHEN SUM(revenue) > 20000 THEN 'Hot Seller' WHEN SUM(revenue) >= 5000 THEN 'Steady' ELSE 'Low Volume' END AS performance FROM sales GROUP BY product ORDER BY total_revenue DESC;",ordered:true},
+
+{id:67,title:"Office Location Review",difficulty:"intermediate-advanced",topic:"GROUP BY + HAVING + ARITHMETIC",
+description:"<span class='scenario'>Scenario: The real-estate team is reviewing offices — only cities with ≥ 2 employees AND avg salary > ₹70k qualify.</span><strong>Show <code>city</code>, <code>num_employees</code>, <code>avg_salary</code> (rounded 0), <code>total_salary</code>. Exclude NULL salaries. Sort by avg_salary descending.</strong>",
+tables:["employees"],
+hint1:"Compound HAVING — two conditions combined with AND on aggregates.",
+hint2:"<code>HAVING COUNT(*) >= 2 AND AVG(salary) > 70000</code> after excluding NULL salaries in WHERE.",
+solution:"SELECT city, COUNT(*) AS num_employees, ROUND(AVG(salary), 0) AS avg_salary, SUM(salary) AS total_salary FROM employees WHERE salary IS NOT NULL GROUP BY city HAVING COUNT(*) >= 2 AND AVG(salary) > 70000 ORDER BY avg_salary DESC;",ordered:true},
+
+{id:68,title:"Customer Lifecycle Status",difficulty:"intermediate-advanced",topic:"CASE + NULL + ORDER BY",
+description:"<span class='scenario'>Scenario: The CRM is assigning each customer a lifecycle label based on tier and spend.</span><strong>Show <code>name</code>, <code>tier</code>, <code>total_spent</code> (NULL → 0 via COALESCE), and <code>customer_status</code>: 'VIP' if Platinum, 'Loyal' if Gold with spend > 15,000, 'Regular' if Silver, 'New' otherwise. Sort by total_spent descending.</strong>",
+tables:["customers"],
+hint1:"Two techniques fused: NULL-fallback for spend, and a multi-condition CASE where order matters (earlier WHENs win).",
+hint2:"<code>COALESCE(total_spent, 0)</code> for the spend. In CASE, put the most specific rule ('Platinum') first, then chain conditions that can depend on two columns like <code>tier='Gold' AND total_spent > 15000</code>.",
+solution:"SELECT name, tier, COALESCE(total_spent, 0) AS total_spent, CASE WHEN tier = 'Platinum' THEN 'VIP' WHEN tier = 'Gold' AND total_spent > 15000 THEN 'Loyal' WHEN tier = 'Silver' THEN 'Regular' ELSE 'New' END AS customer_status FROM customers ORDER BY total_spent DESC;",ordered:true},
+
+{id:69,title:"Laptop vs Non-Laptop Revenue (Regional Pivot)",difficulty:"intermediate-advanced",topic:"CASE + GROUP BY",
+description:"<span class='scenario'>Scenario: The CFO is worried about Laptop Pro dependency — she wants to see Laptop vs. Non-Laptop revenue side-by-side per region.</span><strong>For each region, show: <code>region</code>, <code>laptop_revenue</code>, and <code>other_revenue</code> (both rounded 2). Sort by region.</strong>",
+tables:["sales"],
+hint1:"A 'pivot' in SQL uses conditional aggregates: SUM with a CASE inside, once per output column.",
+hint2:"<code>SUM(CASE WHEN product = 'Laptop Pro' THEN revenue ELSE 0 END)</code> for laptop_revenue, and the inverse (<code>!= 'Laptop Pro'</code>) for other_revenue.",
+solution:"SELECT region, ROUND(SUM(CASE WHEN product = 'Laptop Pro' THEN revenue ELSE 0 END), 2) AS laptop_revenue, ROUND(SUM(CASE WHEN product != 'Laptop Pro' THEN revenue ELSE 0 END), 2) AS other_revenue FROM sales GROUP BY region ORDER BY region;",ordered:true},
+
+{id:70,title:"Veteran Non-HR Earners",difficulty:"intermediate-advanced",topic:"BETWEEN + NOT IN + LIKE",
+description:"<span class='scenario'>Scenario: A leadership-pipeline search wants employees hired 2018-2020, NOT in HR or Marketing, earning > ₹80k, based in a city whose name contains 'New' OR 'San' (key office hubs).</span><strong>Show <code>name</code>, <code>department</code>, <code>hire_year</code>, <code>city</code>, <code>salary</code>. Sort by salary descending.</strong>",
+tables:["employees"],
+hint1:"Compound WHERE with four filters. The trickiest part is the OR'd LIKE pattern for city — parenthesise carefully so it doesn't short-circuit incorrectly.",
+hint2:"Chain <code>hire_year BETWEEN 2018 AND 2020</code>, <code>department NOT IN ('HR','Marketing')</code>, <code>salary > 80000</code>, and <code>(city LIKE '%New%' OR city LIKE '%San%')</code> — group the LIKE block with parentheses so AND/OR precedence is correct.",
+solution:"SELECT name, department, hire_year, city, salary FROM employees WHERE hire_year BETWEEN 2018 AND 2020 AND department NOT IN ('HR','Marketing') AND salary > 80000 AND (city LIKE '%New%' OR city LIKE '%San%') ORDER BY salary DESC;",ordered:true},
+
+{id:71,title:"Category Inventory Report",difficulty:"intermediate-advanced",topic:"NULL + GROUP BY + ARITHMETIC",
+description:"<span class='scenario'>Scenario: The operations VP wants a holistic category view: how many SKUs, avg price, total inventory value (NULL stock treated as 0), and average margin %.</span><strong>For each category: <code>category</code>, <code>num_products</code>, <code>avg_price</code> (rounded 2), <code>total_stock_value</code> (rounded 2), <code>avg_margin_pct</code> (rounded 2). Sort by avg_margin_pct descending.</strong>",
+tables:["products"],
+hint1:"Multiple aggregates in one query, one of them requiring NULL handling inside the aggregation.",
+hint2:"Use <code>SUM(price * IFNULL(stock, 0))</code> for total_stock_value. Margin uses <code>AVG((price-cost)/price*100)</code>.",
+solution:"SELECT category, COUNT(*) AS num_products, ROUND(AVG(price), 2) AS avg_price, ROUND(SUM(price * IFNULL(stock, 0)), 2) AS total_stock_value, ROUND(AVG((price-cost)/price*100), 2) AS avg_margin_pct FROM products GROUP BY category ORDER BY avg_margin_pct DESC;",ordered:true},
+
+{id:72,title:"High-Spending Customer Cities",difficulty:"intermediate-advanced",topic:"GROUP BY + HAVING + NULL",
+description:"<span class='scenario'>Scenario: Marketing is targeting cities where (a) there are ≥ 2 customers AND (b) the avg spend (among those with data) exceeds ₹10k.</span><strong>Show <code>city</code>, <code>num_customers</code>, <code>avg_spent</code> (rounded 2). Sort by avg_spent descending.</strong>",
+tables:["customers"],
+hint1:"Exclude NULL spends from consideration at the row level (WHERE) so they don't skew aggregates, then filter groups.",
+hint2:"<code>WHERE total_spent IS NOT NULL</code>, then <code>GROUP BY city</code>, then <code>HAVING COUNT(*) >= 2 AND AVG(total_spent) > 10000</code>.",
+solution:"SELECT city, COUNT(*) AS num_customers, ROUND(AVG(total_spent), 2) AS avg_spent FROM customers WHERE total_spent IS NOT NULL GROUP BY city HAVING COUNT(*) >= 2 AND AVG(total_spent) > 10000 ORDER BY avg_spent DESC;",ordered:true},
+
+{id:73,title:"Product Margin Categories",difficulty:"intermediate-advanced",topic:"CASE + ARITHMETIC",
+description:"<span class='scenario'>Scenario: The pricing team wants each product labeled by absolute profit per unit: High (> ₹500), Medium (100–500), Low (< 100).</span><strong>Show <code>product_name</code>, <code>profit_per_unit</code> (rounded 2), <code>margin_category</code>. Sort by profit_per_unit descending.</strong>",
+tables:["products"],
+hint1:"Bucketing on a derived column — the same expression appears in both the value column and the CASE logic.",
+hint2:"<code>price - cost</code> for profit. Use <code>CASE WHEN price-cost > 500 THEN 'High Margin' WHEN price-cost >= 100 THEN 'Medium Margin' ELSE 'Low Margin' END</code>.",
+solution:"SELECT product_name, ROUND(price - cost, 2) AS profit_per_unit, CASE WHEN price - cost > 500 THEN 'High Margin' WHEN price - cost >= 100 THEN 'Medium Margin' ELSE 'Low Margin' END AS margin_category FROM products ORDER BY profit_per_unit DESC;",ordered:true},
+
+{id:74,title:"North & South Quarterly Breakdown",difficulty:"intermediate-advanced",topic:"IN + GROUP BY + ORDER BY",
+description:"<span class='scenario'>Scenario: Sales is comparing the North and South corridors quarter-by-quarter.</span><strong>For North and South regions only, show total revenue per (quarter, region). Columns: <code>quarter</code>, <code>region</code>, <code>total_revenue</code> (rounded 2). Sort by quarter, then region.</strong>",
+tables:["sales"],
+hint1:"Group by two columns simultaneously to get a row per combination. Filter with IN before grouping.",
+hint2:"<code>WHERE region IN ('North','South')</code>, then <code>GROUP BY quarter, region</code>, then <code>ORDER BY quarter, region</code>.",
+solution:"SELECT quarter, region, ROUND(SUM(revenue), 2) AS total_revenue FROM sales WHERE region IN ('North','South') GROUP BY quarter, region ORDER BY quarter, region;",ordered:true},
+
+{id:75,title:"Premium Electronics",difficulty:"intermediate-advanced",topic:"ARITHMETIC + WHERE + ORDER BY",
+description:"<span class='scenario'>Scenario: A pricing review wants Electronics SKUs whose price is more than 2× cost (high markup).</span><strong>Show <code>product_name</code>, <code>price</code>, <code>cost</code>, <code>price_to_cost_ratio</code> (rounded 2). Sort by ratio descending.</strong>",
+tables:["products"],
+hint1:"Two filters combined with AND: a categorical filter and a computed filter.",
+hint2:"<code>WHERE category = 'Electronics' AND price/cost > 2.0</code>, then select <code>ROUND(price/cost, 2)</code>.",
+solution:"SELECT product_name, price, cost, ROUND(price/cost, 2) AS price_to_cost_ratio FROM products WHERE category = 'Electronics' AND price/cost > 2.0 ORDER BY price_to_cost_ratio DESC;",ordered:true},
+
+{id:76,title:"Products Sold Every Quarter",difficulty:"intermediate-advanced",topic:"DISTINCT + GROUP BY + HAVING",
+description:"<span class='scenario'>Scenario: The Demand Planning team wants products that moved in every quarter of 2024 — 'consistent performers'.</span><strong>Show <code>product</code> and <code>quarters_present</code>, for products with sales in all 4 quarters.</strong>",
+tables:["sales"],
+hint1:"Count how many distinct quarters each product appears in, then keep only those with all four.",
+hint2:"<code>COUNT(DISTINCT quarter)</code> grouped by product, with <code>HAVING COUNT(DISTINCT quarter) = 4</code>. Scope with <code>WHERE year = 2024</code>.",
+solution:"SELECT product, COUNT(DISTINCT quarter) AS quarters_present FROM sales WHERE year = 2024 GROUP BY product HAVING COUNT(DISTINCT quarter) = 4 ORDER BY product;",ordered:true},
+
+{id:77,title:"The Complex Employee Filter",difficulty:"intermediate-advanced",topic:"BETWEEN + NOT IN + LIKE + OR",
+description:"<span class='scenario'>Scenario: A cross-functional recruiter is finding employees earning ₹60k-₹100k, NOT in Engineering, based in a city starting with 'C' or 'L'.</span><strong>Show <code>name</code>, <code>department</code>, <code>city</code>, <code>salary</code>. Sort by salary descending.</strong>",
+tables:["employees"],
+hint1:"Four filters of different types. Remember that OR'd LIKE patterns for a single column need parentheses to avoid precedence surprises.",
+hint2:"Chain <code>BETWEEN</code>, <code>!= 'Engineering'</code> (or <code>NOT IN ('Engineering')</code>), and <code>(city LIKE 'C%' OR city LIKE 'L%')</code>.",
+solution:"SELECT name, department, city, salary FROM employees WHERE salary BETWEEN 60000 AND 100000 AND department != 'Engineering' AND (city LIKE 'C%' OR city LIKE 'L%') ORDER BY salary DESC;",ordered:true},
+
+{id:78,title:"Sales Rep Efficiency Score",difficulty:"intermediate-advanced",topic:"GROUP BY + DIVISION + CASE",
+description:"<span class='scenario'>Scenario: Sales leadership wants reps tagged by efficiency (revenue per unit > 700 = 'Efficient', else 'Average').</span><strong>For each rep: <code>rep</code>, <code>total_revenue</code> (rounded 2), <code>total_quantity</code>, <code>revenue_per_unit</code> (rounded 2), <code>efficiency_label</code>. Sort by revenue_per_unit descending.</strong>",
+tables:["sales"],
+hint1:"Bucket on a derived aggregate. The same <code>SUM(revenue)/SUM(quantity)</code> expression gets used both as an output and inside the CASE.",
+hint2:"<code>CASE WHEN SUM(revenue)/SUM(quantity) > 700 THEN 'Efficient' ELSE 'Average' END</code>, grouped by rep.",
+solution:"SELECT rep, ROUND(SUM(revenue), 2) AS total_revenue, SUM(quantity) AS total_quantity, ROUND(SUM(revenue)/SUM(quantity), 2) AS revenue_per_unit, CASE WHEN SUM(revenue)/SUM(quantity) > 700 THEN 'Efficient' ELSE 'Average' END AS efficiency_label FROM sales GROUP BY rep ORDER BY revenue_per_unit DESC;",ordered:true},
+
+{id:79,title:"Comprehensive Product Audit",difficulty:"intermediate-advanced",topic:"NULL + CASE + GROUP BY",
+description:"<span class='scenario'>Scenario: The inventory team's quarterly audit — per category — how many SKUs, how many have missing stock, avg price, total stock value, avg margin %.</span><strong>For each category: <code>category</code>, <code>total_products</code>, <code>null_stock_count</code>, <code>avg_price</code> (rounded 2), <code>total_stock_value</code> (rounded 2), <code>avg_margin_pct</code> (rounded 2). Sort by total_stock_value descending.</strong>",
+tables:["products"],
+hint1:"Count NULLs without dropping those rows from the group — a conditional count does this cleanly.",
+hint2:"<code>SUM(CASE WHEN stock IS NULL THEN 1 ELSE 0 END)</code> counts nulls while keeping them in the group. Use <code>IFNULL(stock, 0)</code> inside the stock-value multiplication.",
+solution:"SELECT category, COUNT(*) AS total_products, SUM(CASE WHEN stock IS NULL THEN 1 ELSE 0 END) AS null_stock_count, ROUND(AVG(price), 2) AS avg_price, ROUND(SUM(price * IFNULL(stock, 0)), 2) AS total_stock_value, ROUND(AVG((price-cost)/price*100), 2) AS avg_margin_pct FROM products GROUP BY category ORDER BY total_stock_value DESC;",ordered:true},
+
+{id:80,title:"🏆 Sales Team Final Report",difficulty:"intermediate-advanced",topic:"ALL INTERMEDIATE TOPICS",
+description:"<span class='scenario'>Scenario: The last capstone before Advanced — put every intermediate technique into one query.</span><strong>For each rep: <code>rep</code>, <code>total_revenue</code> (rounded 2), <code>distinct_products</code>, <code>num_transactions</code>, <code>revenue_per_unit</code> (rounded 2), <code>performance_tier</code> — 'Star' (total > 30k), 'Good' (15k–30k), 'Developing' (< 15k). Sort by total_revenue descending.</strong>",
+tables:["sales"],
+hint1:"This synthesises GROUP BY + multiple aggregates + COUNT(DISTINCT) + division + CASE bucketing. Build it in layers: aggregates first, then the CASE on top.",
+hint2:"<code>SUM(revenue)</code>, <code>COUNT(DISTINCT product)</code>, <code>COUNT(*)</code>, <code>SUM(revenue)/SUM(quantity)</code>, and <code>CASE WHEN SUM(revenue) > 30000 THEN 'Star' ... END</code>, all grouped by rep.",
+solution:"SELECT rep, ROUND(SUM(revenue), 2) AS total_revenue, COUNT(DISTINCT product) AS distinct_products, COUNT(*) AS num_transactions, ROUND(SUM(revenue)/SUM(quantity), 2) AS revenue_per_unit, CASE WHEN SUM(revenue) > 30000 THEN 'Star' WHEN SUM(revenue) >= 15000 THEN 'Good' ELSE 'Developing' END AS performance_tier FROM sales GROUP BY rep ORDER BY total_revenue DESC;",ordered:true},
+
+// =========================================================
+// ADVANCED (81-100) — Joins, Dates, CTEs, Windows, Ranking,
+// Lead/Lag, Unions, Pivoting, String Fns, Instacart Case
+// =========================================================
+
+{id:81,title:"Customer Orders — Delivered Only",difficulty:"advanced",topic:"SQL JOINS",
+description:"<span class='scenario'>Scenario: Customer Support is building a ticket triage view listing every delivered order along with the customer's name.</span><strong>For every order with <code>status = 'Delivered'</code>, return <code>name</code> (from customers), <code>order_date</code>, and <code>total_amount</code>. Sort by order_date ascending.</strong>",
+tables:["customers","orders"],
+hint1:"When data needed for a single output row lives in two tables, you need to combine them by the column they share. The resulting 'virtual table' keeps only rows where the matching value exists in both.",
+hint2:"Use an <code>INNER JOIN</code> (or just <code>JOIN</code>) on <code>customers.customer_id = orders.customer_id</code>. Apply the status filter in WHERE. Always alias tables for readability.",
+solution:"SELECT c.name, o.order_date, o.total_amount FROM customers c INNER JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'Delivered' ORDER BY o.order_date;",ordered:true},
+
+{id:82,title:"Customers Who Have Never Ordered",difficulty:"advanced",topic:"SQL JOINS",
+description:"<span class='scenario'>Scenario: The marketing team is launching a win-back campaign for customers who have registered but never placed a single order.</span><strong>Find every customer who has no record in <code>orders</code>. Return <code>name</code>, <code>city</code>, <code>tier</code>.</strong>",
+tables:["customers","orders"],
+hint1:"INNER JOIN would drop customers with no orders entirely — you need a join type that keeps all rows from one side, filling in NULLs on the other. Then filter to the NULL rows only.",
+hint2:"<code>LEFT JOIN</code> customers to orders, then <code>WHERE o.order_id IS NULL</code> — that catches rows where the right side had no match. Classic 'anti-join' pattern.",
+solution:"SELECT c.name, c.city, c.tier FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL;",ordered:false},
+
+{id:83,title:"Revenue by Product Category",difficulty:"advanced",topic:"SQL JOINS",
+description:"<span class='scenario'>Scenario: The Product team wants category-level revenue from actual delivered orders (not cancelled/pending).</span><strong>Join <code>orders</code>, <code>order_items</code>, and <code>products</code>. For delivered orders only, compute revenue per category as <code>SUM(quantity × unit_price)</code>. Return <code>category</code> and <code>total_revenue</code> (rounded 2). Sort by total_revenue descending.</strong>",
+tables:["orders","order_items","products"],
+hint1:"A 3-table join: two JOIN clauses chained. The junction table (order_items) links orders to products. Filter on the orders side, aggregate on the products side.",
+hint2:"Chain: <code>order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id</code>. Then <code>WHERE o.status = 'Delivered' GROUP BY p.category</code>.",
+solution:"SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_revenue FROM order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status = 'Delivered' GROUP BY p.category ORDER BY total_revenue DESC;",ordered:true},
+
+{id:84,title:"Each Employee and Their Manager",difficulty:"advanced",topic:"SQL SELF-JOINS",
+description:"<span class='scenario'>Scenario: HR needs a reporting-line report: each employee alongside their direct manager's name. Alice Johnson (the CEO) has no manager — show her manager as NULL.</span><strong>Return <code>employee</code> and <code>manager</code> (names). Sort by employee name ascending.</strong>",
+tables:["employees"],
+hint1:"The manager of an employee is also an employee — so you need to join <code>employees</code> to itself, treating each copy as a different table via aliases. Use LEFT JOIN so that an employee without a manager (like the CEO) still appears.",
+hint2:"<code>FROM employees e LEFT JOIN employees m ON e.manager_id = m.emp_id</code>. Select <code>e.name AS employee, m.name AS manager</code>.",
+solution:"SELECT e.name AS employee, m.name AS manager FROM employees e LEFT JOIN employees m ON e.manager_id = m.emp_id ORDER BY e.name;",ordered:true},
+
+{id:85,title:"Unified VIP Contact List",difficulty:"advanced",topic:"SQL UNION",
+description:"<span class='scenario'>Scenario: The CEO's EA wants one alphabetical list of VIP names combining (a) all Platinum-tier customers and (b) all employees earning more than ₹95k.</span><strong>Return a single column <code>contact_name</code>, alphabetically sorted, with duplicates removed (if any).</strong>",
+tables:["customers","employees"],
+hint1:"When two queries produce the same-shape output and you want them stacked as one result, SQL has a dedicated operator. One variant removes duplicates, another keeps them.",
+hint2:"<code>SELECT name AS contact_name FROM customers WHERE tier = 'Platinum' UNION SELECT name FROM employees WHERE salary > 95000 ORDER BY contact_name</code>. UNION (without ALL) removes duplicates.",
+solution:"SELECT name AS contact_name FROM customers WHERE tier = 'Platinum' UNION SELECT name FROM employees WHERE salary > 95000 ORDER BY contact_name;",ordered:true},
+
+{id:86,title:"Above-Average Earners (Subquery)",difficulty:"advanced",topic:"CTE vs. SUBQUERY",
+description:"<span class='scenario'>Scenario: The Board wants everyone earning above the company-wide average. Solve this using a <strong>subquery</strong> in the WHERE clause.</span><strong>Show <code>name</code>, <code>department</code>, <code>salary</code> for such employees. Sort by salary descending.</strong>",
+tables:["employees"],
+hint1:"'Above the company average' means you need the company average as a scalar to compare each row against. A query that returns a single value can be dropped into any expression as a subquery.",
+hint2:"<code>WHERE salary > (SELECT AVG(salary) FROM employees)</code>. The inner query yields one number; the outer query uses it.",
+solution:"SELECT name, department, salary FROM employees WHERE salary > (SELECT AVG(salary) FROM employees) ORDER BY salary DESC;",ordered:true},
+
+{id:87,title:"Above-Average Earners (CTE Version)",difficulty:"advanced",topic:"CTE vs. SUBQUERY",
+description:"<span class='scenario'>Scenario: Same question as Q86 — but your lead analyst wants the solution rewritten with a <strong>CTE (Common Table Expression)</strong> for readability.</span><strong>Show <code>name</code>, <code>department</code>, <code>salary</code> for employees earning above the company average. Use a <code>WITH</code> clause.</strong>",
+tables:["employees"],
+hint1:"A CTE is a 'named, reusable subquery' declared with <code>WITH</code> at the top. It gives your intermediate result a descriptive name — better for review and debugging.",
+hint2:"<code>WITH avg_sal AS (SELECT AVG(salary) AS company_avg FROM employees) SELECT ... FROM employees, avg_sal WHERE salary > company_avg</code>. The CTE appears in the FROM list like a table.",
+solution:"WITH avg_sal AS (SELECT AVG(salary) AS company_avg FROM employees) SELECT name, department, salary FROM employees, avg_sal WHERE salary > company_avg ORDER BY salary DESC;",ordered:true},
+
+{id:88,title:"High-Value Customers (Multiple CTEs)",difficulty:"advanced",topic:"CTE vs. SUBQUERY",
+description:"<span class='scenario'>Scenario: Marketing wants customers whose lifetime order total (from <em>delivered</em> orders) exceeds the average customer's lifetime total. Use <strong>two</strong> CTEs to keep the logic readable.</span><strong>Return <code>name</code>, <code>total_order_amount</code> (rounded 2) for those customers. Sort by total_order_amount descending.</strong>",
+tables:["customers","orders"],
+hint1:"Break the problem into two named steps: (1) per-customer order totals, (2) the average across those totals. Then the final SELECT compares one against the other.",
+hint2:"First CTE: <code>customer_totals</code> grouping delivered orders by customer. Second CTE: <code>avg_total</code> taking AVG of customer_totals.total_order_amount. Final query: SELECT from customer_totals cross joined with avg_total, filter on the comparison.",
+solution:"WITH customer_totals AS (SELECT c.customer_id, c.name, SUM(o.total_amount) AS total_order_amount FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'Delivered' GROUP BY c.customer_id, c.name), avg_total AS (SELECT AVG(total_order_amount) AS avg_amt FROM customer_totals) SELECT name, ROUND(total_order_amount, 2) AS total_order_amount FROM customer_totals, avg_total WHERE total_order_amount > avg_amt ORDER BY total_order_amount DESC;",ordered:true},
+
+{id:89,title:"Running Total of Revenue",difficulty:"advanced",topic:"WINDOW FUNCTION",
+description:"<span class='scenario'>Scenario: The finance dashboard plots a running total (cumulative revenue) of delivered orders over time.</span><strong>For delivered orders, return <code>order_date</code>, <code>total_amount</code>, and <code>cumulative_revenue</code> (rounded 2) — a running sum ordered by order_date, with order_id as tiebreaker. Sort by order_date, order_id.</strong>",
+tables:["orders"],
+hint1:"A running total is the canonical 'window function with ORDER BY but no PARTITION BY' pattern. Unlike GROUP BY, window functions don't collapse rows — each row gets its own answer.",
+hint2:"<code>SUM(total_amount) OVER (ORDER BY order_date, order_id)</code>. Wrap in ROUND. Apply <code>WHERE status = 'Delivered'</code>.",
+solution:"SELECT order_date, total_amount, ROUND(SUM(total_amount) OVER (ORDER BY order_date, order_id), 2) AS cumulative_revenue FROM orders WHERE status = 'Delivered' ORDER BY order_date, order_id;",ordered:true},
+
+{id:90,title:"Customer Share of Tier Spend",difficulty:"advanced",topic:"WINDOW FUNCTION",
+description:"<span class='scenario'>Scenario: The segmentation team wants, for each customer, their share of their tier's total spend.</span><strong>Exclude customers whose <code>total_spent</code> is NULL. Return <code>name</code>, <code>tier</code>, <code>total_spent</code>, <code>tier_total</code> (sum over the tier), and <code>pct_of_tier</code> (rounded 2) — the customer's % of the tier total. Sort by tier ascending, then pct_of_tier descending.</strong>",
+tables:["customers"],
+hint1:"Window functions with PARTITION BY compute a value across rows <em>in the same partition</em> without collapsing them. Here the partition is the customer's tier.",
+hint2:"<code>SUM(total_spent) OVER (PARTITION BY tier)</code> gives the tier total for every row. Divide <code>total_spent</code> by that, multiply by 100.",
+solution:"SELECT name, tier, total_spent, SUM(total_spent) OVER (PARTITION BY tier) AS tier_total, ROUND(total_spent * 100.0 / SUM(total_spent) OVER (PARTITION BY tier), 2) AS pct_of_tier FROM customers WHERE total_spent IS NOT NULL ORDER BY tier ASC, pct_of_tier DESC;",ordered:true},
+
+{id:91,title:"Top 2 Products per Category",difficulty:"advanced",topic:"SQL RANKING",
+description:"<span class='scenario'>Scenario: The catalogue team wants the two highest-priced products in every category featured on the homepage.</span><strong>Return the top 2 most expensive products per category. Columns: <code>category</code>, <code>product_name</code>, <code>price</code>, <code>rn</code>. Sort by category, then rn.</strong>",
+tables:["products"],
+hint1:"'Top-N per group' is the classic ROW_NUMBER use case: rank within a partition, then filter to ranks ≤ N. Wrap the ranked query in a subquery (or CTE) because WHERE can't filter window function output directly.",
+hint2:"<code>ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn</code> in a subquery. Outer query applies <code>WHERE rn <= 2</code>.",
+solution:"SELECT category, product_name, price, rn FROM (SELECT category, product_name, price, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn FROM products) WHERE rn <= 2 ORDER BY category, rn;",ordered:true},
+
+{id:92,title:"RANK vs DENSE_RANK — Rep Sales",difficulty:"advanced",topic:"SQL RANKING",
+description:"<span class='scenario'>Scenario: Your team lead wants to <em>see</em> the difference between ROW_NUMBER, RANK, and DENSE_RANK when ties exist — specifically on <code>sales.quantity</code> partitioned by rep. (Note: Ravi has two sales of 10 units; Meera has two of 20 — perfect tie situations.)</span><strong>For each sale, show <code>rep</code>, <code>product</code>, <code>quantity</code>, <code>rn</code> (ROW_NUMBER), <code>rnk</code> (RANK), <code>drnk</code> (DENSE_RANK) — all partitioned by rep and ordered by quantity DESC. Sort final output by rep, rn.</strong>",
+tables:["sales"],
+hint1:"ROW_NUMBER gives sequential 1,2,3 even on ties (tie-break order is undefined). RANK leaves gaps after ties (1,1,3). DENSE_RANK doesn't leave gaps (1,1,2). Compute all three in one SELECT to compare.",
+hint2:"Three window expressions in one query, all with the same <code>OVER (PARTITION BY rep ORDER BY quantity DESC)</code>: <code>ROW_NUMBER()</code>, <code>RANK()</code>, <code>DENSE_RANK()</code>.",
+solution:"SELECT rep, product, quantity, ROW_NUMBER() OVER (PARTITION BY rep ORDER BY quantity DESC) AS rn, RANK() OVER (PARTITION BY rep ORDER BY quantity DESC) AS rnk, DENSE_RANK() OVER (PARTITION BY rep ORDER BY quantity DESC) AS drnk FROM sales ORDER BY rep, rn;",ordered:true},
+
+{id:93,title:"Month-over-Month Revenue Growth",difficulty:"advanced",topic:"SQL LEAD LAG",
+description:"<span class='scenario'>Scenario: The finance team needs month-over-month revenue growth % on the live dashboard.</span><strong>From delivered orders, compute monthly revenue, and for each month show: <code>year_month</code> (e.g. '2024-03'), <code>monthly_revenue</code>, <code>prev_month_revenue</code>, <code>mom_growth_pct</code> (rounded 2; NULL for the earliest month). Sort by year_month ascending.</strong>",
+tables:["orders"],
+hint1:"Two layers: (1) a CTE that aggregates to monthly revenue, (2) a SELECT that uses LAG to pull the previous month's value and compute growth.",
+hint2:"In the CTE: <code>strftime('%Y-%m', order_date)</code> to extract year_month, group by it, SUM. In the outer: <code>LAG(monthly_revenue) OVER (ORDER BY year_month)</code>. Growth = (current − prev) × 100 / prev.",
+solution:"WITH monthly AS (SELECT strftime('%Y-%m', order_date) AS year_month, SUM(total_amount) AS monthly_revenue FROM orders WHERE status = 'Delivered' GROUP BY year_month) SELECT year_month, monthly_revenue, LAG(monthly_revenue) OVER (ORDER BY year_month) AS prev_month_revenue, ROUND((monthly_revenue - LAG(monthly_revenue) OVER (ORDER BY year_month)) * 100.0 / LAG(monthly_revenue) OVER (ORDER BY year_month), 2) AS mom_growth_pct FROM monthly ORDER BY year_month;",ordered:true},
+
+{id:94,title:"Days Between Customer Orders",difficulty:"advanced",topic:"SQL LEAD LAG",
+description:"<span class='scenario'>Scenario: The retention team wants to know, for repeat customers, the number of days between each pair of consecutive orders.</span><strong>Consider customers with ≥ 2 delivered orders. For each delivered order of those customers, return <code>customer_id</code>, <code>order_date</code>, <code>previous_order_date</code> (from LAG), <code>days_since_last</code> (integer days; NULL for the first order). Sort by customer_id, order_date.</strong>",
+tables:["orders"],
+hint1:"LAG with <code>PARTITION BY customer_id ORDER BY order_date</code> gives each customer their own time-ordered window. The diff between current and lagged date is the gap in days.",
+hint2:"Use a subquery (or CTE) to first identify customers with ≥ 2 delivered orders, then in the main query: <code>LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date)</code>. SQLite date diffs: <code>CAST(julianday(d1) - julianday(d2) AS INTEGER)</code>.",
+solution:"WITH repeat_customers AS (SELECT customer_id FROM orders WHERE status = 'Delivered' GROUP BY customer_id HAVING COUNT(*) >= 2) SELECT o.customer_id, o.order_date, LAG(o.order_date) OVER (PARTITION BY o.customer_id ORDER BY o.order_date) AS previous_order_date, CAST(julianday(o.order_date) - julianday(LAG(o.order_date) OVER (PARTITION BY o.customer_id ORDER BY o.order_date)) AS INTEGER) AS days_since_last FROM orders o WHERE o.status = 'Delivered' AND o.customer_id IN (SELECT customer_id FROM repeat_customers) ORDER BY o.customer_id, o.order_date;",ordered:true},
+
+{id:95,title:"Busiest Day of the Week",difficulty:"advanced",topic:"DATE FUNCTIONS",
+description:"<span class='scenario'>Scenario: Operations wants to know which day of the week sees the most orders (for staffing decisions).</span><strong>Across all orders (any status), count orders grouped by day-of-week. Return <code>day_name</code> (Sunday, Monday, …) and <code>order_count</code>. Sort by the day number (Sunday=0 through Saturday=6).</strong>",
+tables:["orders"],
+hint1:"SQLite exposes date parts via <code>strftime</code>. Day-of-week is <code>'%w'</code>, returning '0' for Sunday through '6' for Saturday. SQLite has no built-in day-name, so map it yourself with CASE.",
+hint2:"Group by <code>strftime('%w', order_date)</code>. Translate the numeric code to a name via a <code>CASE</code> expression. Order by <code>strftime('%w', order_date)</code> so Sunday comes first.",
+solution:"SELECT CASE strftime('%w', order_date) WHEN '0' THEN 'Sunday' WHEN '1' THEN 'Monday' WHEN '2' THEN 'Tuesday' WHEN '3' THEN 'Wednesday' WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday' WHEN '6' THEN 'Saturday' END AS day_name, COUNT(*) AS order_count FROM orders GROUP BY strftime('%w', order_date) ORDER BY strftime('%w', order_date);",ordered:true},
+
+{id:96,title:"2024 Quarterly Order Summary",difficulty:"advanced",topic:"DATE FUNCTIONS",
+description:"<span class='scenario'>Scenario: FP&A wants a clean quarterly summary of 2024 delivered orders.</span><strong>Return <code>year_quarter</code> (e.g. '2024-Q1'), <code>order_count</code>, <code>total_revenue</code> (rounded 2). Only 2024 delivered orders. Sort by year_quarter.</strong>",
+tables:["orders"],
+hint1:"Quarters aren't a direct strftime output in SQLite — derive them from the month: (month − 1) / 3 + 1, integer division.",
+hint2:"Build the label as <code>strftime('%Y', order_date) || '-Q' || ((CAST(strftime('%m', order_date) AS INTEGER) - 1) / 3 + 1)</code>. Group by that expression.",
+solution:"SELECT strftime('%Y', order_date) || '-Q' || ((CAST(strftime('%m', order_date) AS INTEGER) - 1) / 3 + 1) AS year_quarter, COUNT(*) AS order_count, ROUND(SUM(total_amount), 2) AS total_revenue FROM orders WHERE status = 'Delivered' AND strftime('%Y', order_date) = '2024' GROUP BY year_quarter ORDER BY year_quarter;",ordered:true},
+
+{id:97,title:"Employee First Name & City Code",difficulty:"advanced",topic:"STRING FUNCTIONS",
+description:"<span class='scenario'>Scenario: A new internal ID system needs: first name only, a 3-letter uppercase city code, and 2-letter initials.</span><strong>For each employee, return <code>name</code>, <code>first_name</code> (everything before the space), <code>city_code</code> (first 3 letters of city, uppercased), <code>initials</code> (first letter of first name + first letter of last name, uppercased). Sort by emp_id.</strong>",
+tables:["employees"],
+hint1:"Four string operations to know: <code>SUBSTR</code> (extract part of a string), <code>INSTR</code> (find position of a character), <code>UPPER</code> (uppercase), and <code>||</code> (concatenate).",
+hint2:"First name: <code>SUBSTR(name, 1, INSTR(name, ' ') - 1)</code>. City code: <code>UPPER(SUBSTR(city, 1, 3))</code>. Initials: <code>UPPER(SUBSTR(name, 1, 1) || SUBSTR(name, INSTR(name, ' ') + 1, 1))</code>.",
+solution:"SELECT name, SUBSTR(name, 1, INSTR(name, ' ') - 1) AS first_name, UPPER(SUBSTR(city, 1, 3)) AS city_code, UPPER(SUBSTR(name, 1, 1) || SUBSTR(name, INSTR(name, ' ') + 1, 1)) AS initials FROM employees ORDER BY emp_id;",ordered:true},
+
+{id:98,title:"Regional Revenue Pivot (Quarterly)",difficulty:"advanced",topic:"SQL PIVOTING",
+description:"<span class='scenario'>Scenario: The exec dashboard displays revenue in a wide matrix: one row per region, one column per quarter.</span><strong>For 2024 sales, pivot the data so that each region has 4 columns: <code>Q1</code>, <code>Q2</code>, <code>Q3</code>, <code>Q4</code>, each showing total revenue (rounded 2). Sort by region.</strong>",
+tables:["sales"],
+hint1:"SQLite has no native PIVOT — you simulate one using conditional aggregates. One SUM(CASE...) per output column.",
+hint2:"<code>ROUND(SUM(CASE WHEN quarter = 'Q1' THEN revenue ELSE 0 END), 2) AS Q1</code>, repeat for Q2, Q3, Q4. Group by region.",
+solution:"SELECT region, ROUND(SUM(CASE WHEN quarter = 'Q1' THEN revenue ELSE 0 END), 2) AS Q1, ROUND(SUM(CASE WHEN quarter = 'Q2' THEN revenue ELSE 0 END), 2) AS Q2, ROUND(SUM(CASE WHEN quarter = 'Q3' THEN revenue ELSE 0 END), 2) AS Q3, ROUND(SUM(CASE WHEN quarter = 'Q4' THEN revenue ELSE 0 END), 2) AS Q4 FROM sales WHERE year = 2024 GROUP BY region ORDER BY region;",ordered:true},
+
+{id:99,title:"🥕 Instacart Case — Top Product per Category",difficulty:"advanced",topic:"INSTACART SQL CASE",
+description:"<span class='scenario'>Scenario: You're a Data Analyst at an Instacart-like e-commerce platform. The Category Management team wants the single <em>best-selling product by total units</em> in each category (from delivered orders only). If two products tie on units, pick the one with the lower product_id.</span><strong>Return <code>category</code>, <code>product_name</code>, <code>total_units</code>. Sort by category.</strong>",
+tables:["orders","order_items","products"],
+hint1:"Two layers: (1) aggregate units per product within its category, (2) pick the top row per category. The 'top-N per group' pattern again — ROW_NUMBER + partition.",
+hint2:"CTE 1 (<code>cat_sales</code>): JOIN the 3 tables, filter delivered, GROUP BY category+product, SUM(quantity). CTE 2 (<code>ranked</code>): <code>ROW_NUMBER() OVER (PARTITION BY category ORDER BY total_units DESC, product_id ASC)</code>. Final: rn = 1.",
+solution:"WITH cat_sales AS (SELECT p.category, p.product_id, p.product_name, SUM(oi.quantity) AS total_units FROM order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status = 'Delivered' GROUP BY p.category, p.product_id, p.product_name), ranked AS (SELECT category, product_id, product_name, total_units, ROW_NUMBER() OVER (PARTITION BY category ORDER BY total_units DESC, product_id ASC) AS rn FROM cat_sales) SELECT category, product_name, total_units FROM ranked WHERE rn = 1 ORDER BY category;",ordered:true},
+
+{id:100,title:"🏆 Instacart Capstone — RFM Customer Segmentation",difficulty:"advanced",topic:"INSTACART SQL CASE",
+description:"<span class='scenario'>Scenario: Your CRM team is rolling out lifecycle marketing based on a simplified RFM framework (Recency, Frequency, Monetary). Use 2024-12-31 as the 'as-of' reference date.</span><strong>For each customer with at least 1 delivered order, return: <code>customer_id</code>, <code>name</code>, <code>total_orders</code>, <code>total_spent</code> (rounded 2), <code>last_order_date</code>, <code>days_since_last_order</code> (integer; reference date is 2024-12-31), and <code>segment</code>: 'Champion' if total_orders ≥ 4 AND total_spent > 10,000; 'Loyal' if total_orders ≥ 3; 'Potential' if total_orders = 2; 'New' if total_orders = 1. Sort by total_spent descending.</strong>",
+tables:["customers","orders"],
+hint1:"Interview capstone. Strategy: a CTE aggregates per customer (count, sum, MAX(date)), then the outer SELECT computes days-since and assigns the segment via CASE. Segment order in CASE matters — most-specific rule first.",
+hint2:"CTE: JOIN customers+orders, filter delivered, GROUP BY customer. Outer: <code>CAST(julianday('2024-12-31') - julianday(last_order_date) AS INTEGER)</code> for recency. CASE: test 'Champion' (compound condition) first, then 'Loyal', 'Potential', 'New'.",
+solution:"WITH customer_stats AS (SELECT c.customer_id, c.name, COUNT(o.order_id) AS total_orders, ROUND(SUM(o.total_amount), 2) AS total_spent, MAX(o.order_date) AS last_order_date FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'Delivered' GROUP BY c.customer_id, c.name) SELECT customer_id, name, total_orders, total_spent, last_order_date, CAST(julianday('2024-12-31') - julianday(last_order_date) AS INTEGER) AS days_since_last_order, CASE WHEN total_orders >= 4 AND total_spent > 10000 THEN 'Champion' WHEN total_orders >= 3 THEN 'Loyal' WHEN total_orders = 2 THEN 'Potential' ELSE 'New' END AS segment FROM customer_stats ORDER BY total_spent DESC;",ordered:true}
+
+];
+
+// ============================================================
+// TABLE DISPLAY DATA — Used by the UI to show input tables
+// ============================================================
+const TABLE_DATA = {
+  employees:{
+    columns:["emp_id","name","department","salary","hire_year","city","manager_id"],
+    rows:[
+      [1,"Alice Johnson","Engineering",95000,2019,"New York",null],
+      [2,"Bob Smith","Marketing",72000,2020,"Chicago",1],
+      [3,"Carol White","Engineering",88000,2018,"New York",1],
+      [4,"David Brown","HR",65000,2021,"Chicago",1],
+      [5,"Eva Martinez","Marketing",78000,2019,"Los Angeles",2],
+      [6,"Frank Lee","Engineering",102000,2017,"San Francisco",1],
+      [7,"Grace Kim","HR",61000,2022,"New York",4],
+      [8,"Henry Davis","Sales",85000,2020,"Chicago",1],
+      [9,"Irene Chen","Sales",91000,2019,"Los Angeles",1],
+      [10,"Jack Wilson","Marketing",69000,2021,"San Francisco",2],
+      [11,"Karen Taylor","Engineering",97000,2018,"New York",1],
+      [12,"Leo Anderson","HR",null,2023,"Chicago",4]
+    ]
+  },
+  products:{
+    columns:["product_id","product_name","category","price","cost","stock"],
+    rows:[
+      [1,"Laptop Pro","Electronics",1299.99,800.00,45],
+      [2,"Wireless Mouse","Electronics",29.99,12.00,150],
+      [3,"Office Chair","Furniture",449.99,200.00,30],
+      [4,"Standing Desk","Furniture",699.99,350.00,20],
+      [5,"Notebook Set","Stationery",15.99,5.00,500],
+      [6,"Pen Pack","Stationery",8.99,2.00,null],
+      [7,"Monitor 4K","Electronics",549.99,280.00,60],
+      [8,"Keyboard","Electronics",89.99,40.00,120],
+      [9,"Bookshelf","Furniture",199.99,90.00,25],
+      [10,"Whiteboard","Stationery",79.99,30.00,null]
+    ]
+  },
+  customers:{
+    columns:["customer_id","name","city","age","tier","total_spent"],
+    rows:[
+      [1,"Priya Sharma","Mumbai",28,"Gold",15200.50],
+      [2,"Rahul Gupta","Delhi",35,"Silver",8900.00],
+      [3,"Anita Patel","Bangalore",42,"Platinum",32000.75],
+      [4,"Suresh Kumar","Chennai",31,"Bronze",2100.00],
+      [5,"Meera Nair","Mumbai",27,"Silver",7500.00],
+      [6,"Vijay Shah","Pune",38,"Gold",18900.00],
+      [7,"Deepa Iyer","Bangalore",45,"Platinum",41000.00],
+      [8,"Amit Joshi","Delhi",29,"Bronze",1800.50],
+      [9,"Kavita Singh","Mumbai",33,"Gold",22000.00],
+      [10,"Ravi Reddy","Hyderabad",41,"Silver",9800.00],
+      [11,"Sunita Verma","Pune",36,"Bronze",null],
+      [12,"Nikhil Mehta","Chennai",24,"Bronze",3200.00]
+    ]
+  },
+  sales:{
+    columns:["sale_id","rep","region","product","revenue","quantity","quarter","year"],
+    rows:[
+      [1,"Ravi","North","Laptop Pro",12999.90,10,"Q1",2024],
+      [2,"Priya","South","Wireless Mouse",899.70,30,"Q1",2024],
+      [3,"Arun","East","Office Chair",4499.90,10,"Q2",2024],
+      [4,"Meera","West","Laptop Pro",25999.80,20,"Q2",2024],
+      [5,"Ravi","North","Monitor 4K",5499.90,10,"Q3",2024],
+      [6,"Priya","South","Keyboard",1799.80,20,"Q3",2024],
+      [7,"Arun","East","Laptop Pro",6499.95,5,"Q4",2024],
+      [8,"Meera","West","Office Chair",8999.80,20,"Q4",2024],
+      [9,"Ravi","North","Notebook Set",319.80,20,"Q1",2024],
+      [10,"Deepak","South","Standing Desk",6999.90,10,"Q2",2024],
+      [11,"Arun","East","Monitor 4K",10999.80,20,"Q3",2024],
+      [12,"Deepak","South","Keyboard",2699.70,30,"Q4",2024],
+      [13,"Meera","West","Wireless Mouse",449.85,15,"Q1",2024],
+      [14,"Ravi","North","Standing Desk",3499.95,5,"Q2",2024],
+      [15,"Priya","South","Laptop Pro",19499.85,15,"Q3",2024]
+    ]
+  },
+  departments:{
+    columns:["dept_id","dept_name","location","budget","head_emp_id"],
+    rows:[
+      [1,"Engineering","New York",2500000,1],
+      [2,"Marketing","Chicago",1200000,2],
+      [3,"HR","Chicago",600000,4],
+      [4,"Sales","Los Angeles",1800000,9],
+      [5,"Finance","New York",800000,null]
+    ]
+  },
+  orders:{
+    columns:["order_id","customer_id","order_date","total_amount","status","payment_method"],
+    rows:[
+      [1001,3,"2023-10-15",2500.00,"Delivered","Credit Card"],
+      [1002,1,"2023-11-05",1800.00,"Delivered","UPI"],
+      [1003,6,"2023-11-20",3200.00,"Delivered","Credit Card"],
+      [1004,3,"2023-12-01",4100.00,"Delivered","Credit Card"],
+      [1005,7,"2023-12-15",5500.00,"Delivered","Net Banking"],
+      [1006,1,"2024-01-10",2200.00,"Delivered","UPI"],
+      [1007,9,"2024-01-18",3800.00,"Delivered","Credit Card"],
+      [1008,2,"2024-02-05",1500.00,"Delivered","COD"],
+      [1009,5,"2024-02-14",2100.00,"Delivered","UPI"],
+      [1010,6,"2024-02-28",1900.00,"Cancelled","Credit Card"],
+      [1011,3,"2024-03-12",3600.00,"Delivered","Credit Card"],
+      [1012,7,"2024-03-25",4200.00,"Delivered","Net Banking"],
+      [1013,1,"2024-04-08",2800.00,"Delivered","UPI"],
+      [1014,9,"2024-04-20",3100.00,"Shipped","Credit Card"],
+      [1015,8,"2024-05-03",950.00,"Delivered","COD"],
+      [1016,4,"2024-05-17",780.00,"Delivered","UPI"],
+      [1017,10,"2024-06-02",2400.00,"Delivered","Net Banking"],
+      [1018,3,"2024-06-15",5200.00,"Delivered","Credit Card"],
+      [1019,12,"2024-07-04",1100.00,"Delivered","COD"],
+      [1020,6,"2024-07-22",3400.00,"Delivered","Credit Card"],
+      [1021,1,"2024-08-10",2600.00,"Delivered","UPI"],
+      [1022,7,"2024-09-05",4800.00,"Delivered","Net Banking"],
+      [1023,9,"2024-09-18",3300.00,"Pending","Credit Card"],
+      [1024,2,"2024-10-12",1700.00,"Delivered","COD"],
+      [1025,5,"2024-11-20",2050.00,"Delivered","UPI"]
+    ]
+  },
+  order_items:{
+    columns:["order_item_id","order_id","product_id","quantity","unit_price","discount_pct"],
+    rows:[
+      [1,1001,1,1,1299.99,0],[2,1001,7,2,549.99,5],
+      [3,1002,4,2,699.99,10],[4,1002,5,5,15.99,0],[5,1002,6,10,8.99,0],
+      [6,1003,1,2,1299.99,5],[7,1003,8,3,89.99,0],
+      [8,1004,1,3,1299.99,0],[9,1004,8,2,89.99,0],
+      [10,1005,3,5,449.99,10],[11,1005,4,3,699.99,0],[12,1005,9,2,199.99,5],
+      [13,1006,7,3,549.99,0],[14,1006,2,5,29.99,0],
+      [15,1007,1,2,1299.99,0],[16,1007,4,1,699.99,0],[17,1007,3,1,449.99,0],
+      [18,1008,3,3,449.99,10],[19,1008,5,10,15.99,0],
+      [20,1009,4,2,699.99,5],[21,1009,8,3,89.99,0],
+      [22,1010,1,1,1299.99,0],[23,1010,7,1,549.99,0],
+      [24,1011,1,2,1299.99,5],[25,1011,3,2,449.99,0],
+      [26,1012,1,3,1299.99,10],[27,1012,4,1,699.99,0],
+      [28,1013,4,2,699.99,0],[29,1013,7,2,549.99,0],[30,1013,8,3,89.99,0],
+      [31,1014,1,2,1299.99,0],[32,1014,9,2,199.99,0],
+      [33,1015,3,2,449.99,0],[34,1015,5,3,15.99,0],
+      [35,1016,7,1,549.99,0],[36,1016,8,2,89.99,0],
+      [37,1017,4,2,699.99,5],[38,1017,9,4,199.99,0],
+      [39,1018,1,3,1299.99,5],[40,1018,4,1,699.99,0],[41,1018,7,1,549.99,0],
+      [42,1019,3,2,449.99,0],[43,1019,2,5,29.99,0],
+      [44,1020,1,2,1299.99,0],[45,1020,8,5,89.99,0],
+      [46,1021,1,2,1299.99,0],[47,1021,2,2,29.99,0],
+      [48,1022,1,3,1299.99,5],[49,1022,4,1,699.99,0],[50,1022,3,1,449.99,0],
+      [51,1023,1,2,1299.99,0],[52,1023,8,3,89.99,0],
+      [53,1024,3,3,449.99,5],[54,1024,6,20,8.99,0],
+      [55,1025,4,2,699.99,5],[56,1025,9,2,199.99,0]
+    ]
+  }
+};
+
+// ============================================================
+// APPLICATION STATE & LOGIC
+// ============================================================
+let db = null;
+let editor = null;
+let currentQuestionId = null;
+let currentFilter = 'all';
+const solvedSet = new Set();
+
+// --- Initialization ---
+initSqlJs({locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${f}`}).then(SQL => {
+  db = new SQL.Database();
+  db.run(SETUP_SQL);
+  editor = CodeMirror.fromTextArea(document.getElementById('editor'), {
+    mode:'text/x-sql', theme:'default', lineNumbers:true,
+    matchBrackets:true, indentUnit:2, smartIndent:true,
+    extraKeys:{'Ctrl-Space':'autocomplete','Ctrl-Enter':runUserQuery,'Cmd-Enter':runUserQuery}
+  });
+  document.getElementById('loading').style.display='none';
+  document.getElementById('app').style.display='flex';
+  renderQuestionList();
+  updateStats();
+}).catch(err => {
+  document.getElementById('loading').innerHTML = '<h2 style="color:var(--red)">Failed to load SQL engine</h2><p>'+err.message+'</p>';
+});
+
+// --- Question List Rendering ---
+function renderQuestionList(){
+  const list = document.getElementById('q-list');
+  const groups = [
+    {label:'Basic (1-20)', difficulty:'basic'},
+    {label:'Intermediate (21-60)', difficulty:'intermediate'},
+    {label:'Intermediate-Advanced (61-80)', difficulty:'intermediate-advanced'},
+    {label:'Advanced (81-100)', difficulty:'advanced'}
+  ];
+  list.innerHTML = '';
+  groups.forEach(g => {
+    const qs = QUESTIONS.filter(q => q.difficulty === g.difficulty);
+    if(currentFilter !== 'all' && currentFilter !== g.difficulty) return;
+    if(qs.length === 0) return;
+    const header = document.createElement('div');
+    header.className = 'q-group-label';
+    header.textContent = g.label;
+    list.appendChild(header);
+    qs.forEach(q => {
+      const item = document.createElement('div');
+      item.className = 'q-item' + (q.id === currentQuestionId ? ' active' : '');
+      item.onclick = () => selectQuestion(q.id);
+      item.innerHTML = `
+  <span class="q-num">${String(q.id).padStart(3,'0')}</span>
+  <span class="q-dot ${q.difficulty}"></span>
+  <span class="q-title-text">${q.title}</span>
+  <span class="q-check">✓</span>
+`;
+      list.appendChild(item);
+    });
+  });
+}
+
+function setFilter(ev, f){
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  ev.target.classList.add('active');
+  renderQuestionList();
+}
+
+function updateStats(){
+  document.getElementById('stat-solved').textContent = solvedSet.size;
+  const pct = (solvedSet.size / QUESTIONS.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// --- Question Selection ---
+function selectQuestion(id){
+  currentQuestionId = id;
+  const q = QUESTIONS.find(x => x.id === id);
+  if(!q) return;
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('q-view').style.display = 'flex';
+
+  // Header
+  document.getElementById('q-title').textContent = `Q${q.id}. ${q.title}`;
+  const diffLabels = {'basic':'BASIC','intermediate':'INTERMEDIATE','intermediate-advanced':'INT-ADVANCED','advanced':'ADVANCED'};
+  const diffEl = document.getElementById('q-diff');
+  diffEl.textContent = diffLabels[q.difficulty];
+  diffEl.className = 'diff-badge ' + q.difficulty;
+  document.getElementById('q-topic').textContent = q.topic;
+
+  // Description
+  document.getElementById('q-desc').innerHTML = q.description;
+
+  // Input tables
+  renderInputTables(q.tables);
+
+  // Expected output
+  const expected = execQuery(q.solution);
+  document.getElementById('expected-body').innerHTML = renderTable(expected);
+
+  // Reset reveal panels
+  document.getElementById('hint1-panel').style.display = 'none';
+  document.getElementById('hint2-panel').style.display = 'none';
+  document.getElementById('solution-panel').style.display = 'none';
+  document.getElementById('btn-hint2').disabled = true;
+  document.getElementById('result-panel').style.display = 'none';
+
+  // Reset editor
+  editor.setValue('');
+  editor.focus();
+
+  // Nav button states
+  document.getElementById('btn-prev').disabled = (q.id === 1);
+  document.getElementById('btn-next').disabled = (q.id === QUESTIONS.length);
+
+  // Re-render list to highlight active
+  renderQuestionList();
+  // Scroll q-body to top
+  document.getElementById('q-body').scrollTop = 0;
+}
+
+function renderInputTables(names){
+  const body = document.getElementById('input-tables-body');
+  const label = document.getElementById('input-table-label');
+  label.textContent = names.length > 1 ? `Input Tables (${names.length})` : 'Input Table';
+  let html = '';
+  names.forEach((name, i) => {
+    const data = TABLE_DATA[name];
+    if(!data) return;
+    if(names.length > 1) html += `<div class="tbl-name">${name}</div>`;
+    html += `<div class="table-scroll">${renderTableData(data.columns, data.rows)}</div>`;
+  });
+  body.innerHTML = html;
+}
+
+function renderTable(queryResult){
+  if(!queryResult || queryResult.length === 0){
+    return '<div style="color:var(--muted);padding:12px;font-style:italic">No rows returned</div>';
+  }
+  const r = queryResult[0];
+  return `<div class="table-scroll">${renderTableData(r.columns, r.values)}</div>`;
+}
+
+function renderTableData(cols, rows){
+  let html = '<table class="sql-table"><thead><tr>';
+  cols.forEach(c => html += `<th>${c}</th>`);
+  html += '</tr></thead><tbody>';
+  rows.forEach(r => {
+    html += '<tr>';
+    r.forEach(v => {
+      if(v === null || v === undefined){
+        html += '<td><span class="null-val">NULL</span></td>';
+      } else {
+        html += `<td>${v}</td>`;
+      }
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+// --- SQL Execution ---
+function execQuery(sql){
+  try {
+    return db.exec(sql);
+  } catch(e){
+    return {error: e.message};
+  }
+}
+
+function runUserQuery(){
+  const q = QUESTIONS.find(x => x.id === currentQuestionId);
+  if(!q) return;
+  const sql = editor.getValue().trim();
+  if(!sql){
+    showResult('error','Please write a query first.','');
+    return;
+  }
+  const userResult = execQuery(sql);
+  if(userResult.error){
+    showResult('error','SQL Error',userResult.error);
+    return;
+  }
+  const expected = execQuery(q.solution);
+  const match = compareResults(userResult, expected, q.ordered);
+  if(match){
+    solvedSet.add(q.id);
+    updateStats();
+    renderQuestionList();
+    showResult('pass','✓ Correct! Your output matches the expected result.', userResult);
+  } else {
+    showResult('fail','✗ Your output does not match the expected result. Compare your output below with the Expected Output above.', userResult);
+  }
+}
+
+function compareResults(userRes, expRes, ordered){
+  if(!userRes || userRes.length === 0){
+    return !expRes || expRes.length === 0 || expRes[0].values.length === 0;
+  }
+  if(!expRes || expRes.length === 0) return false;
+  const u = userRes[0], e = expRes[0];
+  if(u.values.length !== e.values.length) return false;
+  if(u.columns.length !== e.columns.length) return false;
+  // Normalize values: treat numeric floats with tiny diff as equal
+  const norm = v => {
+    if(v === null || v === undefined) return 'NULL';
+    if(typeof v === 'number') return Math.round(v * 100) / 100;
+    return String(v);
+  };
+  const uRows = u.values.map(r => r.map(norm));
+  const eRows = e.values.map(r => r.map(norm));
+  if(ordered){
+    for(let i = 0; i < uRows.length; i++){
+      for(let j = 0; j < uRows[i].length; j++){
+        if(uRows[i][j] !== eRows[i][j]) return false;
+      }
+    }
+  } else {
+    const toKey = r => JSON.stringify(r);
+    const uKeys = uRows.map(toKey).sort();
+    const eKeys = eRows.map(toKey).sort();
+    for(let i = 0; i < uKeys.length; i++){
+      if(uKeys[i] !== eKeys[i]) return false;
+    }
+  }
+  return true;
+}
+
+function showResult(kind, msg, payload){
+  const panel = document.getElementById('result-panel');
+  const banner = document.getElementById('result-banner');
+  const body = document.getElementById('result-body');
+  panel.style.display = 'block';
+  banner.className = 'result-banner ' + kind;
+  banner.textContent = msg;
+  if(kind === 'error'){
+    body.innerHTML = `<div class="error-msg">${payload}</div>`;
+  } else if(payload && payload.length > 0){
+    body.innerHTML = renderTable(payload);
+  } else {
+    body.innerHTML = '<div style="color:var(--muted);padding:12px;font-style:italic">No rows returned</div>';
+  }
+}
+
+// --- Hints & Solution ---
+function showHint1(){
+  const q = QUESTIONS.find(x => x.id === currentQuestionId);
+  if(!q) return;
+  const panel = document.getElementById('hint1-panel');
+  panel.style.display = 'block';
+  document.getElementById('hint1-body').innerHTML = q.hint1;
+  document.getElementById('btn-hint2').disabled = false;
+  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function showHint2(){
+  const q = QUESTIONS.find(x => x.id === currentQuestionId);
+  if(!q) return;
+  const panel = document.getElementById('hint2-panel');
+  panel.style.display = 'block';
+  document.getElementById('hint2-body').innerHTML = q.hint2;
+  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function showSolution(){
+  const q = QUESTIONS.find(x => x.id === currentQuestionId);
+  if(!q) return;
+  const panel = document.getElementById('solution-panel');
+  panel.style.display = 'block';
+  document.getElementById('solution-body').textContent = q.solution;
+  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function resetEditor(){
+  editor.setValue('');
+  editor.focus();
+  document.getElementById('result-panel').style.display = 'none';
+}
+
+function navigateQuestion(delta){
+  const q = QUESTIONS.find(x => x.id === currentQuestionId);
+  if(!q) return;
+  const newId = q.id + delta;
+  if(newId >= 1 && newId <= QUESTIONS.length){
+    selectQuestion(newId);
+  }
+}
+
+// Keyboard shortcut: arrow keys for nav when editor not focused
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+  if(!currentQuestionId) return;
+  if(e.key === 'ArrowLeft' && !e.ctrlKey && !e.metaKey) navigateQuestion(-1);
+  if(e.key === 'ArrowRight' && !e.ctrlKey && !e.metaKey) navigateQuestion(1);
+});
+
+</script>
+</body>
+</html>

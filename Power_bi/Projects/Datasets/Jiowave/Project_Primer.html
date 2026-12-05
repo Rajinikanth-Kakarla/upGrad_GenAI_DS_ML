@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JioWave · Industry Primer · Telecom + Power BI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF9;
+    --paper: #FFFFFF;
+    --text: #1F1F23;
+    --text-secondary: #525258;
+    --text-muted: #82828A;
+    --line: #E7E5E4;
+    --line-strong: #D6D3D1;
+    --accent: #7C3AED;
+    --accent-light: #A78BFA;
+    --accent-dark: #5B21B6;
+    --accent-tint: #F5F3FF;
+    --pink: #DB2777;
+    --pink-tint: #FCE7F3;
+    --emerald: #16A34A;
+    --emerald-tint: #DCFCE7;
+    --amber: #D97706;
+    --amber-tint: #FEF3C7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); margin: 0;
+    line-height: 1.65; font-feature-settings: "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-display { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.02em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* Header band */
+  .top-band {
+    background: linear-gradient(135deg, #1E1B4B 0%, #4C1D95 100%);
+    color: white; padding: 32px 0;
+    border-bottom: 4px solid var(--accent);
+  }
+  .container { max-width: 880px; margin: 0 auto; padding: 0 28px; }
+
+  .brand-mark {
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 13px;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-light);
+    display: inline-flex; gap: 8px; align-items: center;
+  }
+  .brand-mark::before { content: '◆'; color: var(--accent-light); }
+  
+  h1.title {
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 48px;
+    line-height: 1.05; margin: 16px 0 8px; color: white; letter-spacing: -0.025em;
+  }
+  .subtitle { font-size: 18px; color: rgba(255,255,255,0.75); font-weight: 300; }
+  .meta { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 14px; font-family: 'JetBrains Mono', monospace; }
+
+  /* Content body */
+  main { padding: 48px 0 72px; }
+  
+  h2 {
+    font-family: 'Fraunces', serif; font-weight: 600; font-size: 28px;
+    margin: 56px 0 12px; color: var(--text); letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  h2 .num {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    color: var(--accent); display: block; margin-bottom: 6px;
+    letter-spacing: 0.1em; font-weight: 500;
+  }
+  h3 {
+    font-family: 'Inter', sans-serif; font-weight: 700; font-size: 17px;
+    margin: 32px 0 8px; color: var(--text);
+  }
+  
+  p { margin: 0 0 14px; font-size: 15px; color: var(--text-secondary); }
+  p strong { color: var(--text); font-weight: 600; }
+  p em { color: var(--accent-dark); font-style: italic; }
+  
+  ul, ol { margin: 0 0 18px; padding-left: 22px; }
+  li { font-size: 15px; color: var(--text-secondary); margin: 6px 0; }
+  li strong { color: var(--text); }
+
+  /* Lead paragraph (intro) */
+  .lead {
+    font-size: 18px; line-height: 1.55; color: var(--text);
+    border-left: 3px solid var(--accent);
+    padding: 4px 0 4px 20px; margin: 16px 0 32px; font-weight: 400;
+  }
+
+  /* Callout boxes */
+  .callout {
+    background: var(--accent-tint); border-radius: 10px;
+    padding: 20px 24px; margin: 20px 0;
+    border-left: 4px solid var(--accent);
+  }
+  .callout.warn { background: var(--pink-tint); border-left-color: var(--pink); }
+  .callout.good { background: var(--emerald-tint); border-left-color: var(--emerald); }
+  .callout.note { background: var(--amber-tint); border-left-color: var(--amber); }
+  
+  .callout-title {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--accent-dark); font-weight: 600; margin-bottom: 8px;
+  }
+  .callout.warn .callout-title { color: var(--pink); }
+  .callout.good .callout-title { color: var(--emerald); }
+  .callout.note .callout-title { color: var(--amber); }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout p { color: var(--text); font-size: 14.5px; }
+
+  /* Stat row */
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    margin: 24px 0;
+  }
+  .stat {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px;
+  }
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--text-muted); font-weight: 500; margin-bottom: 4px;
+  }
+  .stat-value {
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 32px;
+    color: var(--accent-dark); line-height: 1.1; letter-spacing: -0.02em;
+  }
+  .stat-note {
+    font-size: 12px; color: var(--text-muted); margin-top: 4px;
+  }
+
+  /* Table */
+  table {
+    width: 100%; border-collapse: collapse; margin: 18px 0;
+    background: var(--paper); border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  th { background: #1E1B4B; color: white; padding: 11px 14px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    font-weight: 600; text-align: left; }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--line);
+    font-size: 14px; color: var(--text-secondary); }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #FAFAF9; }
+  td strong { color: var(--text); }
+  td code {
+    background: var(--accent-tint); color: var(--accent-dark);
+    padding: 2px 6px; border-radius: 4px; font-size: 12px;
+  }
+
+  /* Code block */
+  pre {
+    background: #1E1B4B; color: #E0E7FF; border-radius: 8px;
+    padding: 18px 22px; overflow-x: auto; font-size: 12.5px;
+    font-family: 'JetBrains Mono', monospace; line-height: 1.55;
+    margin: 16px 0;
+  }
+  
+  /* Footer */
+  footer {
+    margin-top: 80px; padding: 32px 0; border-top: 1px solid var(--line);
+    text-align: center; color: var(--text-muted); font-size: 13px;
+  }
+  
+  hr { border: none; height: 1px; background: var(--line); margin: 48px 0; }
+
+  /* Acronym expansion */
+  abbr {
+    text-decoration-color: var(--accent-light);
+    text-decoration-style: dotted;
+    cursor: help;
+  }
+
+  @media (max-width: 720px) {
+    h1.title { font-size: 36px; }
+    h2 { font-size: 24px; }
+    .stat-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="top-band">
+  <div class="container">
+    <div class="brand-mark">JIOWAVE · INDUSTRY PRIMER</div>
+    <h1 class="title">Indian Telecom &amp; Power BI</h1>
+    <p class="subtitle">A 25-minute primer on the domain knowledge you need to win this case.</p>
+    <p class="meta">Project 8 of 20 · v1.0 · May 2026 · Companion to JioWave Case Package</p>
+  </div>
+</div>
+
+<main>
+<div class="container">
+
+<p class="lead">
+  This primer covers the Indian telecom market context, the KPIs that matter (and why),
+  the data shape unique to subscriber-based businesses, and the Power BI build essentials
+  you'll need. Read it before opening the database. The data will make 3× more sense.
+</p>
+
+<!-- ──────────────────────────────────────────────────────────────── -->
+<h2><span class="num">SECTION 01</span>The Indian Telecom Market in One Page</h2>
+
+<p>
+  India is the world's second-largest telecom market by subscribers (~1.15 billion). The
+  industry consolidated dramatically after 2017 — from 12 operators to effectively 4 (Jio,
+  Airtel, Vi, BSNL). <strong>JioWave is a fictional fifth player — a digital-first
+  challenger</strong> with 28K active subscribers, modeled on a regional Indian operator at
+  inflection point: scaled enough to matter, small enough to make individual cohort and
+  plan decisions visible in the data.
+</p>
+
+<div class="stat-grid">
+  <div class="stat">
+    <div class="stat-label">India total subs</div>
+    <div class="stat-value">~1.15 B</div>
+    <div class="stat-note">2nd largest globally</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Industry blended ARPU</div>
+    <div class="stat-value">₹150-200</div>
+    <div class="stat-note">low globally · large base</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Postpaid mix</div>
+    <div class="stat-value">~18%</div>
+    <div class="stat-note">vs 30%+ in mature markets</div>
+  </div>
+</div>
+
+<h3>Why Indian telecom looks different</h3>
+<p>
+  Three structural facts shape every analysis in this market:
+</p>
+<ol>
+  <li><strong>Volume-driven, not value-driven.</strong> ARPUs are 1/10th of US/EU markets.
+  Operators win on subscriber count and data volume, not premium pricing. This makes mix
+  shifts and cohort migrations far more important than rate decisions.</li>
+  <li><strong>Postpaid is the premium franchise.</strong> Only ~18% of base, but generates
+  ~40% of revenue. Losing postpaid customers is far more costly than losing prepaid.</li>
+  <li><strong>Network is a moat.</strong> 5G coverage, tower density, and uptime drive
+  customer choice in tier-2/tier-3 cities where competition is fragmented.</li>
+</ol>
+
+<div class="callout">
+  <div class="callout-title">★ The CMO's mental model</div>
+  <p>Every telecom analysis question reduces to one of three frames:
+  <strong>(1) Are we acquiring efficiently? (2) Are we retaining the right customers?
+  (3) Is the network supporting the franchise?</strong> JioWave's case touches all three.
+  Frames 1 and 2 are the headline — frame 3 is the buried-insight territory.</p>
+</div>
+
+<hr>
+
+<!-- ──────────────────────────────────────────────────────────────── -->
+<h2><span class="num">SECTION 02</span>The KPIs You Need to Know</h2>
+
+<p>
+  Telecom analytics has its own vocabulary. The seven below are non-negotiable — every
+  CMO/CFO conversation uses them. Memorize the formula and the typical range.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>KPI</th>
+      <th>Formula</th>
+      <th>JioWave value</th>
+      <th>Industry range</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Annual Churn Rate</strong><br/><span class="mono" style="font-size:11px;color:var(--text-muted);">subscribers lost / total</span></td>
+      <td>Churned subs ÷ Total subs (12-month)</td>
+      <td><strong>11.97%</strong></td>
+      <td>10-18% (postpaid) · 18-30% (prepaid)</td>
+    </tr>
+    <tr>
+      <td><strong>ARPU</strong><br/><span class="mono" style="font-size:11px;color:var(--text-muted);">avg revenue per user</span></td>
+      <td>Total revenue ÷ active subs (monthly)</td>
+      <td><strong>₹500</strong></td>
+      <td>₹150-200 (blended India)</td>
+    </tr>
+    <tr>
+      <td><strong>CAC</strong><br/><span class="mono" style="font-size:11px;color:var(--text-muted);">customer acquisition cost</span></td>
+      <td>Marketing + sales ÷ new subs</td>
+      <td>~₹1,200 (modeled)</td>
+      <td>₹800-1,500</td>
+    </tr>
+    <tr>
+      <td><strong>LTV</strong><br/><span class="mono" style="font-size:11px;color:var(--text-muted);">customer lifetime value</span></td>
+      <td>ARPU × avg tenure (months)</td>
+      <td><strong>~₹18,000</strong></td>
+      <td>₹15K-25K (depends on tier)</td>
+    </tr>
+    <tr>
+      <td><strong>Network Uptime</strong></td>
+      <td>(total minutes - downtime) ÷ total</td>
+      <td><strong>99.74%</strong></td>
+      <td>≥99.5% (TRAI norm)</td>
+    </tr>
+    <tr>
+      <td><strong>Tower Utilization</strong></td>
+      <td>Traffic GB ÷ capacity GB (monthly)</td>
+      <td>varies (top: ~90%, bottom: &lt;15%)</td>
+      <td>50-70% target zone</td>
+    </tr>
+    <tr>
+      <td><strong>5G Subscriber Mix</strong></td>
+      <td>5G subs ÷ total subs</td>
+      <td>~27%</td>
+      <td>25-35% (urban India 2025)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>The two KPIs that move the most for this case</h3>
+<p>
+  <strong>Annual Churn Rate</strong> and <strong>ARPU</strong> are where the buried insights
+  live. Both look "fine" at the headline (11.97% churn, ₹500 ARPU). Both hide critical
+  cohort effects. Your job is to decompose them.
+</p>
+
+<div class="callout warn">
+  <div class="callout-title">▲ The cohort discipline (most important concept in this case)</div>
+  <p>A <strong>cohort</strong> is a group of customers defined by some shared attribute —
+  typically signup quarter (vintage). Cohort analysis tracks how customers from the same
+  cohort behave over time. The key insight: <strong>different cohorts behave differently,
+  and the headline number is an average that hides cohort variation.</strong></p>
+  <p style="margin-top:10px;">In this case, the 2024 Q3 cohort × Plan-15 (the "Free 6-Month"
+  promo) churns at 61% while every other cohort runs at 5-15%. The blended 11.97% is the
+  weighted average — true, but misleading.</p>
+</div>
+
+<hr>
+
+<!-- ──────────────────────────────────────────────────────────────── -->
+<h2><span class="num">SECTION 03</span>Subscriber Lifecycle Data Shape</h2>
+
+<p>
+  Telecom data has a structure unique to subscription businesses: <strong>each customer
+  generates new data every month</strong>. Compare to retail where each transaction is a
+  discrete event. The longitudinal nature creates analytical opportunities (vintage curves,
+  retention surfaces) and pitfalls (treating monthly snapshots as static measures).
+</p>
+
+<h3>The four-table backbone</h3>
+
+<pre>
+  subscribers     (master · 1 row per customer)
+       │
+       ├──── subscriptions      (1+ rows per customer · plan history)
+       │            │
+       │            └──── plans (24 rows · the catalog)
+       │
+       ├──── usage_monthly      (sampled · monthly usage)
+       │
+       └──── revenue_monthly    (sampled · monthly billing)
+</pre>
+
+<p>
+  The relationship to remember: <strong>subscriber → subscription → plan</strong>. A
+  customer can have multiple subscriptions over time (each migration creates a new row).
+  When you compute "current plan", filter to <code>is_active = 1</code>. When you compute
+  "first plan", use the subscription where <code>start_date = subscriber.signup_date</code>.
+</p>
+
+<h3>Four data-shape patterns to recognize</h3>
+<ul>
+  <li><strong>Vintage analysis</strong> · Group customers by signup quarter, track behavior over time. Used to detect cohort spikes.</li>
+  <li><strong>Tenure curves</strong> · For each cohort, plot % retained at month 1, 2, 3, ... Reveals when churn happens (early vs late).</li>
+  <li><strong>Within-segment migration</strong> · Tracks how customers change plans within their lifecycle. Pricing pressure shows up here first.</li>
+  <li><strong>Network ↔ customer correlation</strong> · Joins customer behavior (churn) to network events (downtime). The operational layer.</li>
+</ul>
+
+<hr>
+
+<!-- ──────────────────────────────────────────────────────────────── -->
+<h2><span class="num">SECTION 04</span>Power BI Essentials for This Case</h2>
+
+<p>
+  This is your second Power BI project (P7 was banking). The model and DAX skills transfer
+  directly. What's new for P8: the <strong>star schema is bigger</strong> (9 tables vs 7),
+  the <strong>Calendar table joins to multiple fact tables</strong>, and the <strong>vintage
+  cohort matrix</strong> is the single most important visual you'll build.
+</p>
+
+<h3>Recommended build sequence</h3>
+<ol>
+  <li><strong>Power Query · Folder import</strong>. Point at the unzipped CSV folder. Set
+  data types (especially dates).</li>
+  <li><strong>Build Calendar table</strong> via DAX <code>CALENDAR()</code>. Add Year,
+  Quarter, Month, FY columns. <strong>Mark as date table</strong>.</li>
+  <li><strong>Build the star schema</strong> in Model view. Single-direction relationships.
+  Fact tables in the middle, dimensions around them.</li>
+  <li><strong>Paste DAX measures</strong> from JioWave_DAX_Measures.txt. Organize in 5
+  display folders: Subscriber, Revenue, Network, Plan, Time.</li>
+  <li><strong>Build Page 1 (CMO Executive)</strong> with KPI cards and trend visuals.
+  Verify each measure value against the verification table in the DAX file.</li>
+  <li><strong>Build Page 2 (Cohort)</strong> with the vintage × plan matrix. This is where
+  the buried insight lives. Add conditional formatting on cells.</li>
+  <li><strong>Add Pages 3-6</strong>: Network Map, What-If, Plan Portfolio, Subscriber 360.</li>
+  <li><strong>Add interactivity</strong>: slicers (region, segment, tier), bookmarks
+  (CMO/CFO/CNO views), drill-through (subscriber detail page).</li>
+</ol>
+
+<div class="callout note">
+  <div class="callout-title">◆ The two DAX patterns you'll use most</div>
+  <p>Pattern 1 — <strong>filter modification</strong>:
+  <code>CALCULATE([Measure], [filter1], [filter2])</code> · 90% of useful DAX.</p>
+  <p style="margin-top:8px;">Pattern 2 — <strong>filter removal</strong> for share-of-total:
+  <code>DIVIDE([Base], CALCULATE([Base], REMOVEFILTERS(...)))</code> · essential for the
+  cohort concentration measure (32.4% share of total churn).</p>
+</div>
+
+<hr>
+
+<!-- ──────────────────────────────────────────────────────────────── -->
+<h2><span class="num">SECTION 05</span>The Six Buried Insights (Spoiler-Lite)</h2>
+
+<p>
+  This case has six buried insights baked into the data. Each requires a specific
+  decomposition to surface. We're not going to give them away — but here's the framing
+  that helps you find them:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Decomposition that reveals it</th>
+      <th>Hint</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>01</strong></td>
+      <td>Churn × signup_quarter × plan_id × city_tier</td>
+      <td>One specific 4-way intersection has 5× the bank churn rate.</td>
+    </tr>
+    <tr>
+      <td><strong>02</strong></td>
+      <td>Monthly ARPU × subscriber_tier</td>
+      <td>The blended number is stable. Not all tiers are.</td>
+    </tr>
+    <tr>
+      <td><strong>03</strong></td>
+      <td>Tower traffic ranked, then bucketed (top 20% / middle / bottom)</td>
+      <td>Add a second dimension: <code>install_date</code>. Where did the recent capex go?</td>
+    </tr>
+    <tr>
+      <td><strong>04</strong></td>
+      <td>Plan migrations grouped by direction</td>
+      <td>The ratio is unbalanced. Look at the destination plans.</td>
+    </tr>
+    <tr>
+      <td><strong>05</strong></td>
+      <td>City-level churn, segmented by months following downtime spikes</td>
+      <td>Two-by-two table: high-downtime city vs not, churn rate. Multiplier is 2×+.</td>
+    </tr>
+    <tr>
+      <td><strong>06</strong></td>
+      <td>Data consumption distribution, then filter top 4% by usage</td>
+      <td>Cross-join with their plan rental. The math reveals the margin drag.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout good">
+  <div class="callout-title">★ The discovery discipline</div>
+  <p>Don't move on from a finding until you've asked "but why?" three times. Example: NPL
+  is 11.97% (why is it lower than 12%? — strict underwriting). One cohort is 61% (why this
+  cohort? — the promo plan). Why this promo plan? — the 6-month free period created
+  selection bias toward price-sensitive subs. <strong>Three "whys" deep usually gets you to
+  the policy decision the data is implicitly telling you to revisit.</strong></p>
+</div>
+
+<hr>
+
+<!-- ──────────────────────────────────────────────────────────────── -->
+<h2><span class="num">SECTION 06</span>What Recruiters Will Ask About This Case</h2>
+
+<p>
+  Once you've completed the case, you'll talk about it in interviews. Here's what
+  banking/telecom/strategy interviewers test for:
+</p>
+
+<h3>The five most common interview probes</h3>
+<ol>
+  <li><strong>"Tell me about a time you found something the standard analysis missed."</strong>
+  → The 2024 Q3 cohort discovery. Don't lead with the technique; lead with the finding and
+  what it changed.</li>
+  <li><strong>"How did you pick which plans to retire?"</strong> → Each retirement decision
+  traces to specific data: PL015 (61% churn), PL001 (data hog magnet), PL022 (sub-scale).
+  Generic answers ("the unprofitable ones") fail.</li>
+  <li><strong>"What's a measurement you'd add for FY27?"</strong> → A cohort tracker that
+  flags any new vintage hitting 25% churn within 6 months — would have caught the PL015
+  problem at month 4 instead of month 12.</li>
+  <li><strong>"How would the CFO push back on your recommendation?"</strong> → "Why retire
+  PL022 (Fiber 3999) when it has only 84 subs and is small?" → because at scale (current
+  subs × current margin) it's actively destroying value, and the network capacity
+  released by retirement helps the top 20% towers.</li>
+  <li><strong>"What didn't this analysis cover?"</strong> → The competitive landscape.
+  We see migrations within JioWave, but not migrations to/from competitors. Adding that
+  data would change the recommendation set.</li>
+</ol>
+
+<hr>
+
+<!-- ──────────────────────────────────────────────────────────────── -->
+<h2><span class="num">SECTION 07</span>Quick Reference</h2>
+
+<h3>Acronyms you'll encounter</h3>
+<ul>
+  <li><strong><abbr title="Average Revenue Per User">ARPU</abbr></strong> · monthly avg revenue per active subscriber</li>
+  <li><strong><abbr title="Customer Acquisition Cost">CAC</abbr></strong> · marketing + sales spend per new sub</li>
+  <li><strong><abbr title="Customer Lifetime Value">LTV</abbr></strong> · ARPU × tenure</li>
+  <li><strong><abbr title="Telecom Regulatory Authority of India">TRAI</abbr></strong> · the Indian telecom regulator (sets uptime, billing, tariff norms)</li>
+  <li><strong><abbr title="Service Level Agreement">SLA</abbr></strong> · contractual uptime commitment (99.5% TRAI minimum)</li>
+  <li><strong><abbr title="Fixed Wireless Access / Fiber to the Home">FWA / FTTH</abbr></strong> · home broadband technologies (we use FTTH in this case)</li>
+  <li><strong><abbr title="Data Analysis Expressions (Power BI)">DAX</abbr></strong> · Power BI's calculation language</li>
+  <li><strong><abbr title="Mergers and Acquisitions / Mid-tier customer Acquisition">M&amp;A</abbr></strong> · sometimes referenced for the 2017 telecom consolidation context</li>
+</ul>
+
+<h3>Key plan IDs in this case</h3>
+<ul>
+  <li><strong>PL015 — JioPostFree6 ⚠</strong> the failed promo plan (Q3 2024). The buried insight cohort.</li>
+  <li><strong>PL011 — JioPost 499</strong> — workhorse postpaid plan. Inbound for down-migrators.</li>
+  <li><strong>PL013 — JioPost 999</strong> — premium franchise anchor.</li>
+  <li><strong>PL003 — JioSmart 199</strong> — top-of-funnel acquisition plan. 3,842 subs.</li>
+  <li><strong>PL018 — JioFiber 599</strong> — broadband acquisition tier.</li>
+  <li><strong>PL023, PL024 — Legacy plans</strong> — already retired (Jan 2024). Sunsetting tail.</li>
+</ul>
+
+<hr>
+
+<div class="callout">
+  <div class="callout-title">★ Reading the case package</div>
+  <p>
+    <strong>Read first:</strong> this primer + Case Study Instructions PDF.<br/>
+    <strong>Then dive into:</strong> the SQLite database. Query each table. Understand
+    cardinality.<br/>
+    <strong>Reference throughout:</strong> the DAX Measures TXT for verified measure
+    formulas.<br/>
+    <strong>Last (after your draft):</strong> the Intelligence Report HTML — that's the
+    reference build. <em>Don't peek before drafting your own analysis.</em>
+  </p>
+</div>
+
+</div>
+
+<footer>
+  <div class="container">
+    <p>JioWave Industry Primer · v1.0 · May 2026 · Project 8 of 20 ·
+    upGrad Industry-Grade Analytics Curriculum</p>
+    <p style="margin-top: 8px;">For training / educational use. JioWave is a fictional
+    company; all data is synthetic.</p>
+  </div>
+</footer>
+
+</main>
+</body>
+</html>
